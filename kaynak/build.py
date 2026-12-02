@@ -64,6 +64,8 @@ LANGS = [  # (kod, kendi adı, kısa etiket, yönü, yayında mı)
     ('tr', 'Türkçe', 'TR', 'ltr', True),
     ('en', 'English', 'EN', 'ltr', False),
     ('ar', 'العربية', 'AR', 'rtl', False),
+    ('az', 'Azərbaycanca', 'AZ', 'ltr', False),
+    ('ku', 'Kurdî', 'KU', 'ltr', False),
 ]
 UI = {'tr': {
     'og_locale': 'tr_TR', 'skip': 'İçeriğe geç', 'brand_aria': 'The Husna — ana sayfa', 'nav_aria': 'Ana gezinti',
