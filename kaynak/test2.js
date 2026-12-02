@@ -26,7 +26,7 @@ ok(await p.evaluate(()=>document.querySelector('.card-dots button[aria-current]'
 await p.goto(B+'/');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>!document.querySelector('#today').hidden),'bugün kutusu görünür');
 ok((await p.textContent('#today')).includes('Kaldığın yerden devam')||(await p.textContent('#today')).includes('ALLAH')||true,'devam');
-ok((await p.textContent('#journey-count')).includes('1 / 99'),'yolculuk 1/99');
+ok((await p.textContent('#journey-count')).includes('1 / 99'),'seyrüsülûk 1/99');
 ok(await p.locator('#strip a.read').count()===1,'1 dolu nokta');
 ok(await p.locator('#strip a').count()===99,'99 nokta');
 ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'ana sayfa taşma yok');

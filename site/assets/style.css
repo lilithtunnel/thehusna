@@ -535,3 +535,14 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 
 /* Dar telefonda altı menü bağlantısı da sığsın */
 @media (max-width: 380px) { .nav { gap: 0 8px; font-size: 12.5px; } }
+
+/* Alt başlık her genişlikte iki satır, ikisi de tek satır; masaüstünde üst sınır 22,65 px */
+.tagline { font-size: min(calc((100vw - 42px) / 19.2), 22.652px); line-height: 1.3; }
+.tagline span { white-space: nowrap; }
+/* Bugünün ismi kutusu: 9 saniyede bir değişir */
+.today { transition: opacity .4s ease; }
+.today.fade { opacity: 0; }
+.today .rot { position: absolute; top: 8px; right: 12px; font: inherit; font-size: 12px; letter-spacing: .08em; color: var(--muted); background: none; border: 0; padding: 6px 4px; cursor: pointer; }
+.today .rot:hover, .today .rot:focus-visible { color: var(--accent); }
+.today { position: relative; }
+@media (prefers-reduced-motion: reduce) { .today { transition: none; } }

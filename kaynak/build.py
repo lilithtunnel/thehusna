@@ -197,7 +197,7 @@ strip_html = ''.join(f'<a href="{url_of(e)}" data-id="{e["num"]}" aria-label="{e
 slides = ''.join('<div class="slide">' + ''.join(f'<p>{mk_para(p)}</p>' for p in mk['paras'][i:i + 2]) + '</div>' for i in range(0, len(mk['paras']), 2))
 home_body = f'''
 <div class="home-top">
-<section class="journey" aria-labelledby="yolculuk"><h2 class="section-title" id="yolculuk">Yolculuk <span id="journey-count" class="tnum"></span></h2>
+<section class="journey" aria-labelledby="seyrusuluk"><h2 class="section-title" id="seyrusuluk">Seyrüsülûk <span id="journey-count" class="tnum"></span></h2>
 <div class="strip" id="strip">{strip_html}</div></section>
 <aside class="today" id="today" hidden aria-label="Bugünün ismi"></aside>
 </div>

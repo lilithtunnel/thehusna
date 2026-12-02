@@ -311,20 +311,66 @@
       if (cand && readAll.indexOf(cand.id) === -1) { t = cand; break; }
     }
     if (!t) t = ESMA[(lastIdx + 1 + n) % n];
-    if (t) {
+    var seq = [], rotIdx = 0;
+    function render(cur, label) {
       box.textContent = '';
-      box.appendChild(el('span', 'label', last ? 'Sıradaki isim' : 'İlk isim'));
-      var ar = el('div', 'ar', t.ar); ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar');
+      box.appendChild(el('span', 'label', label));
+      var ar = el('div', 'ar', cur.ar); ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar');
       box.appendChild(ar);
-      box.appendChild(el('div', 'nm', t.name));
-      box.appendChild(el('p', 'sb', t.sub));
+      box.appendChild(el('div', 'nm', cur.name));
+      box.appendChild(el('p', 'sb', cur.sub));
       var links = el('div', 'links');
-      var a1 = el('a', 'underlined-link', last ? 'Bu ismi oku →' : 'İlk ismi oku →'); a1.href = '/' + t.slug + '/'; links.appendChild(a1);
-      if (last && last.id !== t.id) {
+      var a1 = el('a', 'underlined-link', last || label !== 'İlk isim' ? 'Bu ismi oku →' : 'İlk ismi oku →'); a1.href = '/' + cur.slug + '/'; links.appendChild(a1);
+      if (last && last.id !== cur.id) {
         var a2 = el('a', 'underlined-link', 'Son baktığın: ' + last.id + ' ' + last.name + ' →'); a2.href = '/' + last.slug + '/'; links.appendChild(a2);
       }
       box.appendChild(links);
+      if (seq.length > 1 && rot.can) {
+        var pb = el('button', 'rot', rot.paused ? 'sürdür' : 'durdur'); pb.type = 'button';
+        pb.setAttribute('aria-label', rot.paused ? 'İsim değişimini sürdür' : 'İsim değişimini durdur');
+        pb.addEventListener('click', function () { rot.paused = !rot.paused; pb.textContent = rot.paused ? 'sürdür' : 'durdur'; pb.setAttribute('aria-label', rot.paused ? 'İsim değişimini sürdür' : 'İsim değişimini durdur'); });
+        box.appendChild(pb);
+      }
+    }
+    var rot = { paused: false, hover: false, can: !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) };
+    function moveDot(id) {
+      $$('a', strip).forEach(function (a) { a.classList.toggle('today-dot', a.getAttribute('data-id') === id); });
+    }
+    if (t) {
+      // Dönüş sırası: sıradaki isimden başlayarak okunmamışlar (hepsi okunduysa tümü)
+      var start = ESMA.indexOf(t), pool = [];
+      for (k = 0; k < n; k++) { var c2 = ESMA[(start + k) % n]; if (c2 && (readAll.indexOf(c2.id) === -1 || c2.id === t.id)) pool.push(c2); }
+      seq = pool.length > 1 ? pool : ESMA.slice(start).concat(ESMA.slice(0, start));
+      render(t, last ? 'Sıradaki isim' : 'İlk isim');
       box.hidden = false;
+      // Kutu yüksekliği sabit kalsın: en uzun isme göre ölç
+      function fitBox() {
+        var keep = t, h = 0; box.style.minHeight = '';
+        seq.forEach(function (cur) { render(cur, 'İsim'); h = Math.max(h, box.offsetHeight); });
+        render(keep, rotIdx ? 'İsim · ' + keep.id + ' / 99' : (last ? 'Sıradaki isim' : 'İlk isim'));
+        box.style.minHeight = h + 'px';
+      }
+      if (seq.length > 1 && rot.can) {
+        fitBox();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBox);
+        window.addEventListener('resize', fitBox);
+        box.addEventListener('mouseenter', function () { rot.hover = true; });
+        box.addEventListener('mouseleave', function () { rot.hover = false; });
+        box.addEventListener('focusin', function () { rot.hover = true; });
+        box.addEventListener('focusout', function () { rot.hover = false; });
+        box.addEventListener('touchstart', function () { rot.hover = true; clearTimeout(rot.tt); rot.tt = setTimeout(function () { rot.hover = false; }, 12000); }, { passive: true });
+        setInterval(function () {
+          if (rot.paused || rot.hover || document.hidden) return;
+          box.classList.add('fade');
+          setTimeout(function () {
+            rotIdx = (rotIdx + 1) % seq.length;
+            t = seq[rotIdx];
+            render(t, rotIdx ? 'İsim · ' + t.id + ' / 99' : (last ? 'Sıradaki isim' : 'İlk isim'));
+            moveDot(t.id);
+            box.classList.remove('fade');
+          }, 400);
+        }, 9000);
+      }
     }
     var reads = store.read.filter(function (k) { return /^(0[1-9]|[1-9][0-9])$/.test(k); });
     $$('a', strip).forEach(function (a) {
