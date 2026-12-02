@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+"""thehusna.com — statik site üreticisi.
+Kullanım:  python3 -I build.py <book.json> <src_dir> <out_dir>
+book.json docx'ten parse.py ile çıkarılır. Çıktı: her isim için ayrı sayfa."""
+import json, os, re, shutil, sys
+from html import escape
+
+BOOK, SRC, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+SITE = 'https://thehusna.com'
+TODAY = '2026-12-02'
+SITE_NAME = 'Esmâü’l-Hüsnâ'
+TAGLINE = 'Zâhirden Bâtına Yedi Kademeli Tefekkür ve Seyrüsülûk Rehberi'
+
+book = json.load(open(BOOK, encoding='utf-8'))
+E = book['entries']
+
+LEVELS = [
+    ('I', 'Kök ve Lügat', 'Lügavî Zâhir'),
+    ('II', 'Zâhirî Çerçeve', 'Nass ve Kelâm'),
+    ('III', 'Kevnî Ayna', 'Âfâk ve Kâinat'),
+    ('IV', 'Ahlâk ve Hayat', 'Tahalluk'),
+    ('V', 'Kalp ve Nefis', 'Enfüs'),
+    ('VI', 'İrfânî Makam', 'Seyrüsülûk'),
+    ('VII', 'En Bâtın', 'Hakikat Sırrı'),
+]
+
+# ----------------------------------------------------------------- yardımcılar
+SLUG_MAP = str.maketrans({'â': 'a', 'Â': 'a', 'î': 'i', 'Î': 'i', 'û': 'u', 'Û': 'u', 'ü': 'u', 'Ü': 'u',
+                          'ö': 'o', 'Ö': 'o', 'ş': 's', 'Ş': 's', 'ç': 'c', 'Ç': 'c', 'ğ': 'g', 'Ğ': 'g',
+                          'ı': 'i', 'İ': 'i'})
+
+def slugify(s):
+    s = s.translate(SLUG_MAP).lower()
+    s = re.sub(r"[’‘'`´]", '', s)
+    s = re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+    return s
+
+def fold(s):
+    s = s.translate(SLUG_MAP)
+    s = re.sub(r"[’‘'`´]", '', s)
+    s = re.sub(r'[ً-ٰٟ]', '', s)
+    s = s.replace('-', ' ').lower()
+    return re.sub(r'\s+', ' ', s).strip()
+
+def strip_tags(s):
+    return re.sub(r'<[^>]+>', '', s).replace('&amp;', '&').replace('&lt;', '<').replace('&gt;', '>')
+
+def attr(s): return escape(s, quote=True)
+
+for e in E:
+    e['slug'] = f"{e['num']}-{slugify(e['name'])}"
+slugs = [e['slug'] for e in E]
+assert len(set(slugs)) == 99, 'slug çakışması'
+
+def url_of(e): return f"/{e['slug']}/"
+
+# ------------------------------------------------------------ ortak şablon
+NAV = [('/', 'Mukaddime', 'home'), ('/yedi-kademe/', 'Yedi Kademe', 'kademe'), ('/fihrist/', 'Fihrist', 'fihrist'),
+       ('/hatime/', 'Hâtime', 'hatime'), ('/defter/', 'Defter', 'defter')]
+
+THEME_BOOT = ("(function(){try{var s=JSON.parse(localStorage.getItem('esma_monograph_v1')||'{}');"
+              "var t=s&&s.theme;if(t!=='night'&&t!=='day'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'night':'day'}"
+              "document.documentElement.setAttribute('data-theme',t);"
+              "var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.setAttribute('content',t==='night'?'#211F1C':'#F1EBDF')}catch(e){}})();")
+
+def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og_type='website',
+         prev=None, next_=None, extra_head='', scripts=''):
+    canon = SITE + path
+    nav = ''.join(
+        f'<a href="{href}" class="plain-link"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>'
+        for href, label, key in NAV)
+    links = ''
+    if prev: links += f'<link rel="prev" href="{SITE}{prev}">\n'
+    if next_: links += f'<link rel="next" href="{SITE}{next_}">\n'
+    return f'''<!DOCTYPE html>
+<html lang="tr" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)}</title>
+<meta name="description" content="{attr(desc)}">
+<link rel="canonical" href="{canon}">
+{links}<meta name="theme-color" content="#F1EBDF">
+<meta name="color-scheme" content="light dark">
+<meta property="og:site_name" content="{SITE_NAME}">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{attr(title)}">
+<meta property="og:description" content="{attr(desc)}">
+<meta property="og:url" content="{canon}">
+<meta property="og:image" content="{SITE}{og_image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{attr(title)}">
+<meta name="twitter:description" content="{attr(desc)}">
+<meta name="twitter:image" content="{SITE}{og_image}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>{THEME_BOOT}</script>
+<link rel="stylesheet" href="/assets/style.css">
+{extra_head}</head>
+<body>
+<a class="skip" href="#metin">İçeriğe geç</a>
+<div class="wrap">
+<header class="masthead">
+<a href="/" class="ink-link brand">{SITE_NAME}</a>
+<nav class="nav" aria-label="Ana gezinti">{nav}<button type="button" id="theme-toggle" class="plain-link" aria-label="Gece görünümüne geç">Gece</button></nav>
+</header>
+<main id="metin" tabindex="-1">
+{body}
+</main>
+<footer class="footer">Notların ve işaretlerin yalnızca bu tarayıcıda saklanır; hiçbir sunucuya gönderilmez. Tarayıcı verisini silersen kaybolur — Defter’den yedek alabilirsin.</footer>
+</div>
+{scripts}<script src="/assets/app.js" defer></script>
+</body>
+</html>
+'''
+
+def write(path, content):
+    full = os.path.join(OUT, path.lstrip('/'))
+    if path.endswith('/'): full = os.path.join(full, 'index.html')
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    open(full, 'w', encoding='utf-8').write(content)
+
+def pager(prev, nxt, mid=('/fihrist/', 'Fihrist')):
+    def side(item, rel, arrow_l):
+        if not item:
+            return f'<span class="dim">{"← Önceki" if rel == "prev" else "Sonraki →"}</span>'
+        href, name = item
+        if rel == 'prev':
+            return f'<a href="{href}" rel="prev" data-nav="prev" class="plain-link">← Önceki<span class="pager-name">{escape(name)}</span></a>'
+        return f'<a href="{href}" rel="next" data-nav="next" class="plain-link">Sonraki →<span class="pager-name">{escape(name)}</span></a>'
+    return (f'<nav class="pager" aria-label="Sayfa gezintisi"><div class="prev">{side(prev, "prev", True)}</div>'
+            f'<div class="mid"><a href="{mid[0]}" class="plain-link">{mid[1]}</a></div>'
+            f'<div class="next">{side(nxt, "next", False)}</div></nav>')
+
+# --------------------------------------------------------- 1) Mukaddime (/)
+mk = book['mukaddime']
+def mk_para(p):
+    # “Üç kelime…” paragrafında üç terimi vurgula
+    if p.startswith('Üç kelime'):
+        for w in ('Tecellî', 'Tahalluk', 'Tenzîh'):
+            p = p.replace(w, f'<em>{w}</em>', 1)
+    return p
+mk_html = ''.join(f'<p>{mk_para(p)}</p>' for p in mk['paras'])
+refakat_title = re.sub(r'^✦\s*', '', re.sub(r'\s+', ' ', book['refakat']['title'])).strip()
+refakat_head, _, refakat_sub = refakat_title.partition('·')
+refakat_p = strip_tags(book['refakat']['paras'][0])
+colophon_raw = strip_tags(book['refakat']['paras'][1])
+col_label, _, col_text = colophon_raw.partition(':')
+steps_html = ''.join(
+    f'<li><span class="roman">{r}</span><div><span class="label">{escape(lab)}.</span> '
+    f'<span class="desc">{escape(book["steps"][i]["desc"])}</span></div></li>'
+    for i, (r, lab, _s) in enumerate(LEVELS))
+first = E[0]
+strip_html = ''.join(f'<a href="{url_of(e)}" data-id="{e["num"]}" aria-label="{e["num"]} {escape(e["name"])}" title="{e["num"]} · {escape(e["name"])}"><i></i></a>' for e in E)
+home_body = f'''<p class="tagline">{TAGLINE}</p>
+<aside class="today" id="today" hidden aria-label="Bugün ve yolculuk"></aside>
+<article>
+<div class="kicker">{escape(strip_tags(mk['kicker']).replace(' · ', ' · '))}</div>
+<h1 class="page-title">{escape(strip_tags(mk['title']))}</h1>
+<p class="lead">{escape(strip_tags(mk['lead']))}</p>
+<div class="prose">{mk_html}</div>
+
+<section class="block" aria-labelledby="refakat">
+<h2 class="section-title" id="refakat">{escape(refakat_head.strip())} · {escape(refakat_sub.strip().capitalize() if False else refakat_sub.strip())}</h2>
+<p class="ink-soft">{escape(refakat_p)}</p>
+</section>
+
+<p class="colophon"><span class="label">{escape(col_label.strip())}</span>{escape(col_text.strip())}</p>
+
+<section class="journey" aria-labelledby="yolculuk"><h2 class="section-title" id="yolculuk">Yolculuk <span id="journey-count" class="tnum"></span></h2>
+<div class="strip" id="strip">{strip_html}</div>
+<p class="hint">Bir ismin yedinci kademesine vardığında nokta dolar. Bu işaretler yalnızca bu cihazda kalır.</p></section>
+
+<p class="cta" style="display:flex;flex-wrap:wrap;gap:8px 28px"><a href="/yedi-kademe/" class="underlined-link">Yedi kademeyi gör →</a><a href="{url_of(first)}" class="underlined-link">İlk sayfadan başla: {first['num']}. {escape(first['name'])} →</a></p>
+</article>'''
+write('/index.html', page(
+    title='Esmâü’l-Hüsnâ — Zâhirden Bâtına Yedi Kademeli Tefekkür Rehberi',
+    desc='Doksan dokuz ismin her biri için lügat, nass, kâinat, ahlâk, kalp ve irfân boyunca yedi kademeli tefekkür. Önce eşikten önce: mukaddime.',
+    path='/', body=home_body, active='home',
+    scripts='<script src="/assets/names.js"></script>\n'))
+
+# ------------------------------------------------------------ 1b) Yedi Kademe
+def first_sentence(t):
+    t = strip_tags(t)
+    m = re.match(r'(.+?[.!?…])(\s|$)', t)
+    return (m.group(1) if m else t)[:240]
+rungs = ''
+n = len(LEVELS)
+for k, (r, lab, sub) in enumerate(LEVELS):
+    p = (k + 1) / n
+    ex = first_sentence(first['levels'][k])
+    rungs += (f'<div class="rung" style="--p:{p:.2f}"><span class="dotm" aria-hidden="true"></span>'
+              f'<div class="rung-head"><span class="roman">{r}</span><h2>{escape(lab)}</h2><span class="sub">{escape(sub)}</span></div>'
+              f'<p class="rung-desc">{escape(book["steps"][k]["desc"])}</p>'
+              f'<p class="rung-ex"><span class="label">{escape(first["name"])} sayfasından</span>{escape(ex)} '
+              f'<a class="underlined-link" href="{url_of(first)}#k{k+1}">oku →</a></p></div>\n')
+kademe_body = f'''<p class="tagline">{TAGLINE}</p>
+<article>
+<div class="kicker">Yol Haritası</div>
+<h1 class="page-title">Zâhirden Bâtına Yedi Basamak</h1>
+<p class="lead">{escape(strip_tags(book['rehber_intro']))}</p>
+<div class="ladder">{rungs}</div>
+<div class="ladder-end"><a href="/" class="underlined-link">← Mukaddime</a><a href="{url_of(first)}" class="underlined-link">İlk isimden başla →</a><a href="/fihrist/" class="underlined-link">Fihriste git →</a></div>
+</article>'''
+write('/yedi-kademe/index.html', page(
+    title=f'Yedi Kademe — Zâhirden Bâtına Yol Haritası — {SITE_NAME}',
+    desc='Her ismin yedi kademesi: lügat, nass, kâinat, ahlâk, kalp, irfân ve en bâtın. Zâhirden bâtına yol haritası.',
+    path='/yedi-kademe/', body=kademe_body, active='kademe'))
+
+# ------------------------------------------------------------ 2) İsim sayfaları
+def entry_page(i, e):
+    prev = (('/', 'Mukaddime') if i == 0 else (url_of(E[i - 1]), f"{E[i-1]['num']} {E[i-1]['name']}"))
+    nxt = (('/hatime/', 'Hâtime · Eşikten Sonra') if i == 98 else (url_of(E[i + 1]), f"{E[i+1]['num']} {E[i+1]['name']}"))
+    secs = ''
+    for k, (roman, label, sub) in enumerate(LEVELS):
+        cls = 'level last' if k == 6 else 'level'
+        secs += (f'<section class="{cls}" aria-labelledby="k{k+1}"><h2 id="k{k+1}"><span class="roman">{roman}</span>{label}'
+                 f'<span class="sub">{sub}</span></h2><p>{e["levels"][k]}</p></section>\n')
+    body = f'''<article data-id="{e['num']}">
+<div class="entry-meta tnum"><span>{e['num']} / 99</span><span>Kök: {escape(e['root'])} · Ebced {e['ebced']}</span></div>
+<header class="entry-head">
+<div class="ar" dir="rtl" lang="ar">{escape(e['arabic'])}</div>
+<h1>{escape(e['name'])}</h1>
+<p class="category">{escape(e['category'])}</p>
+<p class="subtitle">{escape(e['subtitle'])}</p>
+<div class="ornament"></div>
+</header>
+<div class="levels" id="levels">
+{secs}</div>
+<section class="reflection" data-note-key="{e['num']}" aria-labelledby="tefekkur">
+<h2 class="section-title" id="tefekkur">Tefekkür İşareti</h2>
+<p class="question">{escape(e['reflection'])}</p>
+<label for="note" class="skip" style="position:absolute">Tefekkür notun</label>
+<textarea id="note" class="paper-textarea" rows="2" placeholder="Kendi cevabını buraya bırakabilirsin (yalnızca bu cihazda saklanır)…"></textarea>
+<div class="tools"><span id="save-indicator" class="save-note" role="status">kaydedildi</span>
+<button type="button" id="mark-toggle" class="plain-link" aria-pressed="false">Sonra dönmek üzere işaretle</button></div>
+</section>
+{pager(prev, nxt)}
+</article>'''
+    title = f"{e['name']} · {e['num']}/99 — {SITE_NAME}"
+    desc = f"{e['subtitle']} Yedi kademeli tefekkür: kök, nass, kâinat, ahlâk, kalp, irfân."
+    write(url_of(e), page(title=title, desc=desc, path=url_of(e), body=body,
+                          og_image=f"/og/{e['slug']}.png", og_type='article',
+                          prev=prev[0], next_=nxt[0]))
+for i, e in enumerate(E): entry_page(i, e)
+
+# ----------------------------------------------------------------- 3) Fihrist
+rows = ''
+for e in E:
+    s = fold(' '.join([e['num'], e['name'], e['arabic'], e['root'], e['subtitle'], e['category'], e['ebced']]))
+    rows += (f'<a href="{url_of(e)}" class="toc-row" data-id="{e["num"]}" data-s="{attr(s)}">'
+             f'<div class="toc-left"><span class="toc-num tnum"><span>{e["num"]}</span><span class="dot-slot"></span></span>'
+             f'<div style="min-width:0"><div class="toc-name">{escape(e["name"])}</div><div class="toc-sub">{escape(e["subtitle"])}</div></div></div>'
+             f'<span class="ar toc-ar" dir="rtl" lang="ar">{escape(e["arabic"])}</span></a>\n')
+fihrist_body = f'''<section>
+<div class="kicker">Fihrist</div>
+<h1 class="page-title" style="margin-bottom:32px">Doksan Dokuz İsim</h1>
+<div class="toc-controls">
+<div class="search"><label for="fihrist-search" class="skip" style="position:absolute">İsim veya kök ara</label>
+<input type="search" id="fihrist-search" class="paper-input" placeholder="İsim, kök veya anlam ara… (örn. rahman, r-h-m)" autocomplete="off"></div>
+<div class="filters"><button type="button" id="filter-all" class="plain-link active" aria-pressed="true">Tümü</button>
+<button type="button" id="filter-marked" class="plain-link" aria-pressed="false">İşaretliler</button></div>
+</div>
+<p class="toc-count" id="toc-count" role="status" aria-live="polite"></p>
+<div class="toc" id="toc">
+{rows}</div>
+<p class="empty" id="toc-empty" hidden>Aranan ölçüte uyan bir isim bulunamadı.</p>
+</section>'''
+write('/fihrist/', page(
+    title=f'Fihrist — Doksan Dokuz İsim · {SITE_NAME}',
+    desc='Esmâü’l-Hüsnâ’nın doksan dokuz ismi: Tirmizî tertibiyle, Arapça hattı, kökü ve kısa anlamıyla içindekiler dizini.',
+    path='/fihrist/', body=fihrist_body, active='fihrist'))
+
+# ----------------------------------------------------------------- 4) Hâtime
+ht = book['hatime']
+paras = ht['paras']
+ht_html = ''.join(f'<p>{p}</p>' for p in paras[:-1]) + f'<p class="closing">{paras[-1]}</p>'
+last = E[-1]
+hatime_body = f'''<article>
+<div class="kicker">{escape(strip_tags(ht['kicker']))}</div>
+<h1 class="page-title">{escape(strip_tags(ht['title']))}</h1>
+<p class="lead">{escape(strip_tags(ht['lead']))}</p>
+<div class="prose">{ht_html}</div>
+
+<section class="final reflection" data-note-key="hatime" aria-labelledby="son">
+<h2 class="section-title" id="son">{escape(re.sub(r'^✦\s*', '', ht['final_title']))}</h2>
+<p class="question">{strip_tags(ht['final_q'])}</p>
+<label for="note" class="skip" style="position:absolute">Son tefekkür notun</label>
+<textarea id="note" class="paper-textarea" rows="2" placeholder="Kendi cevabını buraya bırakabilirsin (yalnızca bu cihazda saklanır)…"></textarea>
+<div class="tools"><span id="save-indicator" class="save-note" role="status">kaydedildi</span><span></span></div>
+<p class="amin">{escape(ht['final_amin'])}</p>
+</section>
+{pager((url_of(last), f"{last['num']} {last['name']}"), ('/defter/', 'Defter'), mid=('/fihrist/', 'Fihrist'))}
+</article>'''
+write('/hatime/', page(
+    title=f'Eşikten Sonra — Hâtime · {SITE_NAME}',
+    desc='Doksan dokuz ismin ardından: isimlerle yaşamak sayfa kapandıktan sonra başlar. Hâtime ve son tefekkür işareti.',
+    path='/hatime/', body=hatime_body, active='hatime', prev=url_of(last), next_='/defter/'))
+
+# ------------------------------------------------------------------ 5) Defter
+defter_body = '''<section>
+<div class="defter-head">
+<div><div class="kicker">Kişisel Kayıt</div><h1 class="page-title" style="margin:0">Defter</h1></div>
+<div class="defter-tools" id="defter-tools" hidden>
+<button type="button" id="export-txt" class="underlined-link" hidden>Metin olarak indir (.txt)</button>
+<button type="button" id="export-json" class="underlined-link" hidden>Yedekle (.json)</button>
+<button type="button" id="import-btn" class="underlined-link">Yedeği yükle</button>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+</div>
+</div>
+<p class="status" id="defter-status" role="status" aria-live="polite"></p>
+<div id="defter-root"><noscript><p class="hint">Defter, notları tarayıcında okuyabilmek için JavaScript ister.</p></noscript></div>
+</section>'''
+names_js = json.dumps([{'id': e['num'], 'slug': e['slug'], 'name': e['name'], 'ar': e['arabic'],
+                        'sub': e['subtitle'], 'q': e['reflection']} for e in E], ensure_ascii=False, separators=(',', ':'))
+write('/defter/', page(
+    title=f'Defter — Tefekkür Notların · {SITE_NAME}',
+    desc='Tefekkür notların ve sonra dönmek üzere işaretlediğin sayfalar; yalnızca bu cihazda saklanır.',
+    path='/defter/', body=defter_body, active='defter',
+    extra_head='<meta name="robots" content="noindex">\n',
+    scripts='<script src="/assets/names.js"></script>\n'))
+
+# ------------------------------------------------------------------- 6) 404
+write('/404.html', page(
+    title=f'Sayfa bulunamadı · {SITE_NAME}', desc='Aradığın sayfa bulunamadı.', path='/404.html',
+    extra_head='<meta name="robots" content="noindex">\n',
+    body='''<section><div class="kicker">404</div><h1 class="page-title">Bu eşik açılmıyor.</h1>
+<p class="ink-soft" style="margin-bottom:24px">Aradığın sayfa yok ya da yeri değişmiş. Mukaddime’den ya da fihristten devam edebilirsin.</p>
+<p><a href="/" class="underlined-link">Mukaddime</a> &nbsp;·&nbsp; <a href="/fihrist/" class="underlined-link">Fihrist</a></p></section>'''))
+
+# --------------------------------------------------------------- 7) varlıklar
+os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
+css = open(os.path.join(SRC, 'style.css'), encoding='utf-8').read()
+open(os.path.join(OUT, 'assets', 'style.css'), 'w', encoding='utf-8').write(css)
+js = open(os.path.join(SRC, 'app.js'), encoding='utf-8').read().replace('/*SLUGS*/', ','.join(slugs))
+open(os.path.join(OUT, 'assets', 'app.js'), 'w', encoding='utf-8').write(js)
+open(os.path.join(OUT, 'assets', 'names.js'), 'w', encoding='utf-8').write('window.ESMA=' + names_js + ';\n')
+
+open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
+urls = ['/', '/yedi-kademe/', '/fihrist/'] + [url_of(e) for e in E] + ['/hatime/']
+sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+for u in urls:
+    pr = '1.0' if u == '/' else ('0.8' if u in ('/fihrist/', '/hatime/') else '0.7')
+    sm.append(f'<url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>')
+sm.append('</urlset>')
+open(os.path.join(OUT, 'sitemap.xml'), 'w').write('\n'.join(sm) + '\n')
+
+open(os.path.join(OUT, 'favicon.svg'), 'w').write(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#FAF8F5"/>'
+    '<circle cx="32" cy="32" r="17" fill="none" stroke="#7A3E2E" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="#7A3E2E"/></svg>\n')
+
+json.dump([{'slug': e['slug'], 'num': e['num'], 'name': e['name'], 'arabic': e['arabic'], 'subtitle': e['subtitle']} for e in E],
+          open(os.path.join(os.path.dirname(os.path.abspath(OUT)), 'og-data.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+print('ok', len(urls), 'sayfa')

@@ -1,0 +1,548 @@
+/* Esmâü’l-Hüsnâ — küçük, bağımlılıksız istemci betiği.
+   Tema, tefekkür notları, işaretler, fihrist araması ve defter.
+   Her şey yalnızca bu tarayıcının localStorage'ında durur. */
+(function () {
+  'use strict';
+
+  var KEY = 'esma_monograph_v1';
+  var SLUGS = '/*SLUGS*/'.split(',');           // "01-allah,02-er-rahman,..."
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ------------------------------------------------------------------ depo */
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var p = JSON.parse(raw) || {};
+        return {
+          theme: p.theme === 'night' || p.theme === 'day' ? p.theme : null,
+          notes: p.notes && typeof p.notes === 'object' && !Array.isArray(p.notes) ? p.notes : {},
+          marked: Array.isArray(p.marked) ? p.marked : [],
+          read: Array.isArray(p.read) ? p.read : [],
+          last: typeof p.last === 'string' ? p.last : null,
+          view: p.view === 'cards' || p.view === 'flow' ? p.view : null
+        };
+      }
+    } catch (e) {}
+    return { theme: null, notes: {}, marked: [], read: [], last: null, view: null };
+  }
+  var store = load();
+
+  // Her yazmadan önce taze oku: iki sekme açıksa biri diğerinin notunu ezmesin.
+  function mutate(fn) {
+    var s = load();
+    fn(s);
+    store = s;
+    try { localStorage.setItem(KEY, JSON.stringify(s)); return true; }
+    catch (e) { return false; }
+  }
+
+  /* ------------------------------------------------------------------ tema */
+  function systemDark() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function currentTheme() { return store.theme || (systemDark() ? 'night' : 'day'); }
+  function applyTheme() {
+    var t = currentTheme();
+    document.documentElement.setAttribute('data-theme', t);
+    var b = $('#theme-toggle');
+    if (b) {
+      b.textContent = t === 'night' ? 'Gündüz' : 'Gece';
+      b.setAttribute('aria-label', t === 'night' ? 'Gündüz görünümüne geç' : 'Gece görünümüne geç');
+    }
+    var m = $('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', t === 'night' ? '#211F1C' : '#F1EBDF');
+  }
+  function toggleTheme() {
+    var next = currentTheme() === 'night' ? 'day' : 'night';
+    mutate(function (s) { s.theme = next; });
+    applyTheme();
+  }
+
+  /* ------------------------------------------------------- yardımcı işlevler */
+  var FOLD = { 'â': 'a', 'î': 'i', 'û': 'u', 'ü': 'u', 'ö': 'o', 'ş': 's', 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'İ': 'i',
+               'Â': 'a', 'Î': 'i', 'Û': 'u', 'Ü': 'u', 'Ö': 'o', 'Ş': 's', 'Ç': 'c', 'Ğ': 'g' };
+  function fold(s) {
+    return String(s)
+      .replace(/[âîûüöşçğıİÂÎÛÜÖŞÇĞ]/g, function (c) { return FOLD[c]; })
+      .replace(/[’‘'`´]/g, '')
+      .replace(/[ً-ٰٟ]/g, '')
+      .replace(/-/g, ' ')
+      .toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  function autoGrow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function hasNote(id) { return !!(store.notes[id] && String(store.notes[id]).trim()); }
+  function isMarked(id) { return store.marked.indexOf(id) !== -1; }
+
+  /* ----------------------------------------------- eski #01 bağlantıları */
+  function redirectOldHash() {
+    var h = (location.hash || '').replace(/^#/, '').toLowerCase();
+    if (!h) return;
+    var path = null;
+    if (/^\d{1,2}$/.test(h)) {
+      var n = parseInt(h, 10);
+      if (n >= 1 && n <= 99 && SLUGS[n - 1]) path = '/' + SLUGS[n - 1] + '/';
+    } else if (h === 'fihrist' || h === 'defter' || h === 'hatime') path = '/' + h + '/';
+    else if (h === 'mukaddime') { history.replaceState(null, '', '/'); return; }
+    if (path && location.pathname === '/') location.replace(path);
+  }
+
+  /* --------------------------------------------- tefekkür notu ve işaret */
+  var noteTimer = null, fadeTimer = null, pending = null;
+
+  function flushNote() {
+    if (!pending) return;
+    var p = pending; pending = null;
+    clearTimeout(noteTimer);
+    var ok = mutate(function (s) {
+      if (p.value.trim()) s.notes[p.id] = p.value; else delete s.notes[p.id];
+    });
+    var ind = $('#save-indicator');
+    if (ind) {
+      ind.textContent = ok ? 'kaydedildi' : 'kaydedilemedi — bu tarayıcıda depolama kapalı';
+      ind.classList.add('visible');
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(function () { ind.classList.remove('visible'); }, ok ? 1600 : 5000);
+    }
+  }
+
+  function initReflection() {
+    var sec = $('[data-note-key]');
+    if (!sec) return;
+    var id = sec.getAttribute('data-note-key');
+    var ta = $('textarea', sec);
+    if (ta) {
+      ta.value = store.notes[id] || '';
+      autoGrow(ta);
+      ta.addEventListener('input', function () {
+        autoGrow(ta);
+        pending = { id: id, value: ta.value };
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(flushNote, 280);
+      });
+    }
+    var btn = $('#mark-toggle');
+    if (btn) {
+      var paint = function () {
+        var on = isMarked(id);
+        btn.textContent = on ? 'İşaretlendi · kaldır' : 'Sonra dönmek üzere işaretle';
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      };
+      paint();
+      btn.addEventListener('click', function () {
+        mutate(function (s) {
+          var i = s.marked.indexOf(id);
+          if (i === -1) s.marked.push(id); else s.marked.splice(i, 1);
+        });
+        paint();
+      });
+    }
+    // Sayfadan ayrılırken bekleyen notu kaybetme
+    window.addEventListener('pagehide', flushNote);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) flushNote(); });
+  }
+
+
+  /* ---------------------------------------- okundu / kaldığın yer / kartlar */
+  function markRead(id) {
+    if (store.read.indexOf(id) !== -1) return;
+    mutate(function (s) { if (s.read.indexOf(id) === -1) s.read.push(id); });
+  }
+
+  function initEntry() {
+    var art = $('article[data-id]');
+    var lv = $('#levels');
+    if (!art || !lv) return;
+    var id = art.getAttribute('data-id');
+    mutate(function (s) { s.last = id; });
+
+    var cards = $$('.level', lv);
+    var bar = el('div', 'view-bar');
+    var vb = el('button', 'plain-link'); vb.type = 'button';
+    bar.appendChild(vb);
+    var head = $('.entry-head', art);
+    head.parentNode.insertBefore(bar, head.nextSibling);
+    var nav = null, cur = 0, ro = null, io = null;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function isCards() { return lv.classList.contains('cards'); }
+    function fit() { if (isCards() && cards[cur]) lv.style.height = cards[cur].offsetHeight + 'px'; }
+    function seen(i) { return !!(nav && nav.dots[i] && nav.dots[i].classList.contains('seen')); }
+    function paint() {
+      if (!nav) return;
+      nav.dots.forEach(function (d, i) {
+        if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+        if (i <= cur) d.classList.add('seen');
+      });
+      nav.prev.disabled = cur === 0;
+      nav.next.textContent = cur === cards.length - 1 ? 'Tefekkür ↓' : 'Sonraki →';
+      cards.forEach(function (c, i) { c.setAttribute('aria-hidden', i === cur ? 'false' : 'true'); if ('inert' in c) c.inert = i !== cur; });
+    }
+    function go(i, instant) {
+      i = Math.max(0, Math.min(cards.length - 1, i));
+      cur = i; paint(); fit();
+      lv.scrollTo({ left: cards[i].offsetLeft - lv.offsetLeft, behavior: instant || reduce ? 'auto' : 'smooth' });
+      if (i === cards.length - 1) markRead(id);
+    }
+    function onScroll() {
+      var w = lv.clientWidth || 1;
+      var i = Math.round(lv.scrollLeft / w);
+      if (i !== cur && i >= 0 && i < cards.length) { cur = i; paint(); fit(); if (i === cards.length - 1) markRead(id); }
+    }
+    function hashCard() {
+      var m = /^#k([1-7])$/.exec(location.hash || '');
+      return m ? parseInt(m[1], 10) - 1 : null;
+    }
+    function enable() {
+      lv.classList.add('cards');
+      lv.setAttribute('role', 'region'); lv.setAttribute('aria-roledescription', 'kaydırılabilir kartlar');
+      lv.setAttribute('aria-label', 'Yedi kademe');
+      nav = { dots: [] };
+      var wrap = el('div', 'card-nav');
+      nav.prev = el('button', null, '← Önceki'); nav.prev.type = 'button';
+      nav.next = el('button', null, 'Sonraki →'); nav.next.type = 'button';
+      var dots = el('div', 'card-dots');
+      cards.forEach(function (c, i) {
+        var d = el('button'); d.type = 'button';
+        d.setAttribute('aria-label', (i + 1) + '. kademe: ' + $('h2', c).textContent.replace(/\s+/g, ' '));
+        d.addEventListener('click', function () { go(i); });
+        dots.appendChild(d); nav.dots.push(d);
+      });
+      wrap.appendChild(nav.prev); wrap.appendChild(dots); wrap.appendChild(nav.next);
+      lv.parentNode.insertBefore(wrap, lv.nextSibling);
+      nav.wrap = wrap;
+      nav.prev.addEventListener('click', function () { go(cur - 1); });
+      nav.next.addEventListener('click', function () {
+        if (cur === cards.length - 1) { var r = $('.reflection'); if (r) r.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
+        else go(cur + 1);
+      });
+      lv.addEventListener('scroll', function () { clearTimeout(enable.t); enable.t = setTimeout(onScroll, 60); });
+      document.addEventListener('keydown', cardKeys);
+      window.addEventListener('resize', onResize);
+      var h = hashCard();
+      cur = h == null ? 0 : h;
+      paint(); fit(); go(cur, true);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); go(cur, true); });
+      vb.textContent = 'Akış görünümü';
+    }
+    function cardKeys(e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+      if (e.key === 'ArrowLeft') go(cur - 1);
+      else if (e.key === 'ArrowRight') go(cur + 1);
+    }
+    function onResize() { go(cur, true); }
+    function disable() {
+      lv.classList.remove('cards');
+      ['role', 'aria-roledescription', 'aria-label'].forEach(function (n) { lv.removeAttribute(n); });
+      lv.style.height = '';
+      cards.forEach(function (c) { c.removeAttribute('aria-hidden'); if ('inert' in c) c.inert = false; });
+      if (nav && nav.wrap && nav.wrap.parentNode) nav.wrap.parentNode.removeChild(nav.wrap);
+      nav = null;
+      document.removeEventListener('keydown', cardKeys);
+      window.removeEventListener('resize', onResize);
+      vb.textContent = 'Kart görünümü';
+    }
+    function flowWatch() {
+      var r = $('.reflection');
+      if (!r || !('IntersectionObserver' in window)) return;
+      io = new IntersectionObserver(function (en) {
+        if (en.some(function (x) { return x.isIntersecting; })) { markRead(id); io.disconnect(); }
+      }, { threshold: 0.2 });
+      io.observe(r);
+    }
+
+    var pref = store.view || ((window.matchMedia && window.matchMedia('(max-width: 720px)').matches) ? 'cards' : 'flow');
+    if (pref === 'cards') enable(); else { vb.textContent = 'Kart görünümü'; flowWatch(); }
+    vb.addEventListener('click', function () {
+      var toCards = !isCards();
+      mutate(function (s) { s.view = toCards ? 'cards' : 'flow'; });
+      if (toCards) { if (io) io.disconnect(); enable(); } else { disable(); flowWatch(); }
+    });
+    window.addEventListener('hashchange', function () {
+      var h = hashCard();
+      if (h != null && isCards()) go(h);
+    });
+  }
+
+  /* ------------------------------------------- Mukaddime: bugün + yolculuk */
+  function initHome() {
+    var box = $('#today'), strip = $('#strip');
+    if (!box || !strip) return;
+    var ESMA = window.ESMA || [];
+    var day = Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 86400000);
+    var base = Math.floor(Date.UTC(2026, 11, 2) / 86400000);
+    var n = ESMA.length || 99;
+    var t = ESMA[(((day - base) % n) + n) % n];
+    var lastId = store.last;
+    var last = null;
+    ESMA.forEach(function (e) { if (e.id === lastId) last = e; });
+    if (t) {
+      box.textContent = '';
+      box.appendChild(el('span', 'label', 'Bugünün ismi'));
+      var ar = el('div', 'ar', t.ar); ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar');
+      box.appendChild(ar);
+      box.appendChild(el('div', 'nm', t.name));
+      box.appendChild(el('p', 'sb', t.sub));
+      var links = el('div', 'links');
+      var a1 = el('a', 'underlined-link', 'Bugün bunu oku →'); a1.href = '/' + t.slug + '/'; links.appendChild(a1);
+      if (last && last.id !== t.id) {
+        var a2 = el('a', 'underlined-link', 'Devam et: ' + last.id + ' ' + last.name + ' →'); a2.href = '/' + last.slug + '/'; links.appendChild(a2);
+      }
+      box.appendChild(links);
+      box.hidden = false;
+    }
+    var reads = store.read.filter(function (k) { return /^(0[1-9]|[1-9][0-9])$/.test(k); });
+    $$('a', strip).forEach(function (a) {
+      var id = a.getAttribute('data-id');
+      if (reads.indexOf(id) !== -1) a.classList.add('read');
+      if (t && id === t.id) a.classList.add('today-dot');
+      if (id === lastId) a.classList.add('last-dot');
+    });
+    var c = $('#journey-count');
+    if (c) c.textContent = '· ' + reads.length + ' / 99';
+  }
+
+  /* ------------------------------------------------------ klavye gezintisi */
+  function initKeys() {
+    var prev = $('a[data-nav="prev"]'), next = $('a[data-nav="next"]');
+    if (!prev && !next) return;
+    document.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      var lv = $('#levels');
+      if (lv && lv.classList.contains('cards')) return; // kart görünümünde oklar kartları gezdirir
+      if (e.key === 'ArrowLeft' && prev) location.href = prev.href;
+      else if (e.key === 'ArrowRight' && next) location.href = next.href;
+    });
+  }
+
+  /* --------------------------------------------------------------- fihrist */
+  function initFihrist() {
+    var list = $('#toc');
+    if (!list) return;
+    var rows = $$('.toc-row', list);
+    var input = $('#fihrist-search');
+    var count = $('#toc-count');
+    var empty = $('#toc-empty');
+    var btnAll = $('#filter-all'), btnMarked = $('#filter-marked');
+    var filter = 'all', q = '';
+
+    function paintDots() {
+      rows.forEach(function (r) {
+        var id = r.getAttribute('data-id');
+        var slot = $('.dot-slot', r);
+        var on = hasNote(id) || isMarked(id);
+        if (slot) slot.textContent = '';
+        if (on && slot) slot.appendChild(el('span', 'dot'));
+        r.setAttribute('data-flag', on ? '1' : '0');
+      });
+    }
+    function update() {
+      var shown = 0;
+      rows.forEach(function (r) {
+        var flagged = r.getAttribute('data-flag') === '1';
+        var ok = (filter === 'all' || flagged) && (!q || r.getAttribute('data-s').indexOf(q) !== -1);
+        r.hidden = !ok;
+        if (ok) shown++;
+      });
+      empty.hidden = shown !== 0;
+      count.textContent = (q || filter !== 'all') ? shown + ' isim' : '';
+      btnAll.classList.toggle('active', filter === 'all');
+      btnMarked.classList.toggle('active', filter === 'marked');
+      btnAll.setAttribute('aria-pressed', filter === 'all' ? 'true' : 'false');
+      btnMarked.setAttribute('aria-pressed', filter === 'marked' ? 'true' : 'false');
+    }
+    paintDots();
+    input.addEventListener('input', function () { q = fold(input.value); update(); });
+    btnAll.addEventListener('click', function () { filter = 'all'; update(); });
+    btnMarked.addEventListener('click', function () { filter = 'marked'; update(); });
+    update();
+  }
+
+  /* ---------------------------------------------------------------- defter */
+  function initDefter() {
+    var root = $('#defter-root');
+    if (!root) return;
+    var ESMA = window.ESMA || [];
+    var status = $('#defter-status');
+    function say(msg) { if (status) status.textContent = msg || ''; }
+
+    function render() {
+      store = load();
+      root.textContent = '';
+      var noted = ESMA.filter(function (e) { return hasNote(e.id); });
+      var hat = hasNote('hatime');
+      var marked = ESMA.filter(function (e) { return isMarked(e.id); });
+      var any = noted.length || hat || marked.length;
+
+      var tools = $('#defter-tools');
+      tools.hidden = false; // içe aktarma her zaman açık
+      $('#export-txt').hidden = !any;
+      $('#export-json').hidden = !any;
+
+      // Notlar
+      var sec1 = el('div', 'defter-section');
+      sec1.appendChild(el('h2', 'section-title', 'Tefekkür Notları'));
+      var box1 = el('div'); box1.style.borderTop = '1px solid var(--rule)';
+      if (!noted.length && !hat) {
+        box1.appendChild(el('p', 'hint', 'Henüz yazılı bir not bırakılmadı. Her ismin sonundaki Tefekkür İşareti’nin altına yazdığın satırlar yalnızca bu cihazda burada toplanır.'));
+      }
+      noted.forEach(function (e) {
+        var it = el('div', 'note-item');
+        var top = el('div', 'top');
+        var a = el('a', 'ink-link name'); a.href = '/' + e.slug + '/';
+        a.appendChild(el('span', 'n tnum', e.id)); a.appendChild(document.createTextNode(e.name));
+        top.appendChild(a);
+        var ar = el('span', 'ar', e.ar); ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar');
+        top.appendChild(ar);
+        it.appendChild(top);
+        it.appendChild(el('p', 'q', e.q));
+        it.appendChild(el('p', 'text', String(store.notes[e.id]).trim()));
+        box1.appendChild(it);
+      });
+      if (hat) {
+        var ith = el('div', 'note-item');
+        var toph = el('div', 'top');
+        var ah = el('a', 'ink-link name'); ah.href = '/hatime/';
+        ah.appendChild(el('span', 'n', '✦')); ah.appendChild(document.createTextNode('Hâtime · Son Tefekkür İşareti'));
+        toph.appendChild(ah);
+        ith.appendChild(toph);
+        ith.appendChild(el('p', 'text', String(store.notes.hatime).trim()));
+        box1.appendChild(ith);
+      }
+      sec1.appendChild(box1);
+      root.appendChild(sec1);
+
+      // İşaretliler
+      var sec2 = el('div', 'defter-section');
+      sec2.appendChild(el('h2', 'section-title', 'Sonra Dönmek Üzere İşaretlenenler'));
+      if (!marked.length) {
+        sec2.appendChild(el('p', 'hint', 'Sonra dönmek üzere işaretlenen bir sayfa yok.'));
+      } else {
+        var box2 = el('div'); box2.style.borderTop = '1px solid var(--rule)';
+        marked.forEach(function (e) {
+          var r = el('div', 'mark-row');
+          var a = el('a', 'ink-link name'); a.href = '/' + e.slug + '/';
+          a.insertBefore(el('span', 'n tnum', e.id), null); a.appendChild(document.createTextNode(e.name));
+          r.appendChild(a);
+          var b = el('button', 'plain-link', 'kaldır'); b.type = 'button';
+          b.setAttribute('aria-label', e.name + ' işaretini kaldır');
+          b.addEventListener('click', function () {
+            mutate(function (s) { s.marked = s.marked.filter(function (x) { return x !== e.id; }); });
+            render();
+          });
+          r.appendChild(b);
+          box2.appendChild(r);
+        });
+        sec2.appendChild(box2);
+      }
+      root.appendChild(sec2);
+    }
+
+    function download(name, type, text) {
+      var blob = new Blob([text], { type: type });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    $('#export-txt').addEventListener('click', function () {
+      store = load();
+      var line = '------------------------------------------------------------';
+      var out = ['ESMÂÜ’L-HÜSNÂ — TEFEKKÜR DEFTERİ', 'Tarih: ' + new Date().toLocaleDateString('tr-TR'), line, ''];
+      var noted = ESMA.filter(function (e) { return hasNote(e.id); });
+      if (noted.length || hasNote('hatime')) {
+        out.push('TEFEKKÜR NOTLARI', '');
+        noted.forEach(function (e) {
+          out.push(e.id + '. ' + e.name + ' (' + e.ar + ')');
+          out.push('Tefekkür İşareti: ' + e.q);
+          out.push(String(store.notes[e.id]).trim());
+          out.push('', line, '');
+        });
+        if (hasNote('hatime')) {
+          out.push('HÂTİME · SON TEFEKKÜR İŞARETİ', String(store.notes.hatime).trim(), '', line, '');
+        }
+      }
+      var marked = ESMA.filter(function (e) { return isMarked(e.id); });
+      if (marked.length) {
+        out.push('SONRA DÖNMEK ÜZERE İŞARETLENENLER', '');
+        marked.forEach(function (e) { out.push(e.id + '. ' + e.name + ' — ' + e.sub); });
+        out.push('');
+      }
+      download('esmaul-husna-defterim.txt', 'text/plain;charset=utf-8', out.join('\n'));
+    });
+
+    $('#export-json').addEventListener('click', function () {
+      store = load();
+      var data = { kaynak: 'thehusna.com', surum: 1, tarih: new Date().toISOString(), notes: store.notes, marked: store.marked, read: store.read };
+      download('esmaul-husna-yedek.json', 'application/json', JSON.stringify(data, null, 2));
+      say('Yedek indirildi. Başka bir cihaza taşımak için “Yedeği yükle”yi kullanabilirsin.');
+    });
+
+    var file = $('#import-file');
+    $('#import-btn').addEventListener('click', function () { file.click(); });
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0];
+      file.value = '';
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onerror = function () { say('Dosya okunamadı.'); };
+      rd.onload = function () {
+        var data;
+        try { data = JSON.parse(String(rd.result)); } catch (e) { say('Bu dosya geçerli bir yedek değil.'); return; }
+        var notes = data && data.notes && typeof data.notes === 'object' && !Array.isArray(data.notes) ? data.notes : null;
+        var marks = data && Array.isArray(data.marked) ? data.marked : null;
+        if (!notes && !marks) { say('Bu dosyada not ya da işaret bulunamadı.'); return; }
+        var validId = function (k) { return k === 'hatime' || /^(0[1-9]|[1-9][0-9])$/.test(k); };
+        var cleanNotes = {}, nN = 0;
+        Object.keys(notes || {}).forEach(function (k) {
+          if (validId(k) && typeof notes[k] === 'string' && notes[k].trim()) { cleanNotes[k] = notes[k]; nN++; }
+        });
+        var cleanRead = (data && Array.isArray(data.read) ? data.read : []).filter(function (k) { return typeof k === 'string' && /^(0[1-9]|[1-9][0-9])$/.test(k); });
+        var cleanMarks = (marks || []).filter(function (k) { return typeof k === 'string' && /^(0[1-9]|[1-9][0-9])$/.test(k); });
+        var msg = 'Yedekte ' + nN + ' not ve ' + cleanMarks.length + ' işaret var.\n\nMevcut defterinle birleştirilsin mi? Aynı isimde not varsa yedektekiyle değiştirilir.';
+        if (!window.confirm(msg)) { say('İçe aktarma iptal edildi.'); return; }
+        var ok = mutate(function (s) {
+          Object.keys(cleanNotes).forEach(function (k) { s.notes[k] = cleanNotes[k]; });
+          cleanMarks.forEach(function (k) { if (s.marked.indexOf(k) === -1) s.marked.push(k); });
+          cleanRead.forEach(function (k) { if (s.read.indexOf(k) === -1) s.read.push(k); });
+        });
+        say(ok ? 'Yedek içe aktarıldı.' : 'Kaydedilemedi — bu tarayıcıda depolama kapalı.');
+        render();
+      };
+      rd.readAsText(f);
+    });
+
+    render();
+  }
+
+  /* ------------------------------------------------------------------ başla */
+  function boot() {
+    applyTheme();
+    var tb = $('#theme-toggle');
+    if (tb) tb.addEventListener('click', toggleTheme);
+    redirectOldHash();
+    window.addEventListener('hashchange', redirectOldHash);
+    initReflection();
+    initEntry();
+    initHome();
+    initKeys();
+    initFihrist();
+    initDefter();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

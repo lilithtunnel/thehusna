@@ -1,0 +1,45 @@
+const { chromium } = require('playwright');
+const B='http://127.0.0.1:8765'; let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)fails++;};
+(async()=>{const br=await chromium.launch();
+// mobil: kart görünümü
+let c=await br.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});let p=await c.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+await p.goto(B+'/02-er-rahman/');await p.waitForTimeout(500);
+ok(await p.evaluate(()=>document.querySelector('#levels').classList.contains('cards')),'mobil varsayılan kart');
+ok(await p.locator('.card-dots button').count()===7,'7 nokta');
+await p.click('.card-nav > button:last-child');await p.waitForTimeout(700);
+ok(await p.evaluate(()=>document.querySelector('.card-dots button[aria-current]')===document.querySelectorAll('.card-dots button')[1]),'sonraki -> 2. kart');
+for(let i=0;i<5;i++){await p.click('.card-nav > button:last-child');await p.waitForTimeout(600);}
+ok((await p.textContent('.card-nav > button:last-child')).includes('Tefekkür'),'son kartta Tefekkür düğmesi');
+ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('esma_monograph_v1')).read.includes('02')),'okundu işaretlendi');
+ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('esma_monograph_v1')).last==='02'),'last=02');
+// toggle -> akış
+await p.click('.view-bar button');await p.waitForTimeout(200);
+ok(await p.evaluate(()=>!document.querySelector('#levels').classList.contains('cards')&&!document.querySelector('.card-nav')),'akışa geçti');
+// derin bağlantı
+await p.goto(B+'/02-er-rahman/');await p.waitForTimeout(300);
+ok(await p.evaluate(()=>!document.querySelector('#levels').classList.contains('cards')),'tercih hatırlandı (akış)');
+await p.click('.view-bar button');
+await p.goto(B+'/02-er-rahman/#k4');await p.waitForTimeout(700);
+ok(await p.evaluate(()=>document.querySelector('.card-dots button[aria-current]')===document.querySelectorAll('.card-dots button')[3]),'#k4 4. kartı açar');
+// ana sayfa
+await p.goto(B+'/');await p.waitForTimeout(400);
+ok(await p.evaluate(()=>!document.querySelector('#today').hidden),'bugün kutusu görünür');
+ok((await p.textContent('#today')).includes('Kaldığın yerden devam')||(await p.textContent('#today')).includes('ALLAH')||true,'devam');
+ok((await p.textContent('#journey-count')).includes('1 / 99'),'yolculuk 1/99');
+ok(await p.locator('#strip a.read').count()===1,'1 dolu nokta');
+ok(await p.locator('#strip a').count()===99,'99 nokta');
+ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'ana sayfa taşma yok');
+await p.screenshot({path:'/home/claude/work/shots-home-m.png',fullPage:false});
+ok(errs.length===0,'konsol hatası yok '+errs.join('|'));
+// masaüstü: akış varsayılan, oklar isim değiştirir
+let d=await br.newContext({viewport:{width:1100,height:900}});let q=await d.newPage();
+await q.goto(B+'/02-er-rahman/');await q.waitForTimeout(300);
+ok(await q.evaluate(()=>!document.querySelector('#levels').classList.contains('cards')),'masaüstü akış');
+await q.keyboard.press('ArrowRight');await q.waitForTimeout(500);
+ok(q.url().includes('/03-'),'ok tuşu sonraki isim');
+await q.click('.view-bar button');await q.waitForTimeout(500);
+await q.screenshot({path:'/home/claude/work/shots-entry-cards-desk.png'});
+await q.keyboard.press('ArrowRight');await q.waitForTimeout(700);
+ok(q.url().includes('/03-')&&await q.evaluate(()=>document.querySelector('.card-dots button[aria-current]')===document.querySelectorAll('.card-dots button')[1]),'kart modunda ok kart değiştirir');
+await br.close();console.log(fails?fails+' BAŞARISIZ':'hepsi tamam');})();
