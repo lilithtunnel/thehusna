@@ -892,3 +892,7 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 .colophon .col-p.first { display: inline; }
 .colophon .col-p + .col-p { margin-top: var(--sp2); }
 .colophon strong { font-weight: 700; color: var(--ink); }
+/* Seyrüsülûk başlığı ile İsim etiketi: aynı punto, aralık ve satır yüksekliği → aynı taban çizgisi */
+.home-top .journey .section-title, .home-top .today .label {
+  font-size: 12px; letter-spacing: .14em; line-height: 18px; margin: 0 0 var(--sp2); display: block; font-weight: 400;
+}
