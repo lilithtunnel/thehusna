@@ -148,7 +148,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   let bad = [], total = 0;
   for (const h of htmls) {
     const s = fs.readFileSync(h, 'utf8');
-    for (const mm of s.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) {
+    for (const mm of s.matchAll(/(?:href|src)="(\/[^"#?]*)(?:\?[^"#]*)?"/g)) {
       total++;
       let u = mm[1]; let f = path.join(SITE, u);
       if (u.endsWith('/')) f = path.join(f, 'index.html');

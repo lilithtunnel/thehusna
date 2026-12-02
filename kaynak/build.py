@@ -2,10 +2,12 @@
 """thehusna.com — statik site üreticisi.
 Kullanım:  python3 -I build.py <book.json> <src_dir> <out_dir>
 book.json docx'ten parse.py ile çıkarılır. Çıktı: her isim için ayrı sayfa."""
-import json, os, re, shutil, sys
+import hashlib, json, os, re, shutil, sys
 from html import escape
 
 BOOK, SRC, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+def _h(n): return hashlib.md5(open(os.path.join(SRC, n), 'rb').read()).hexdigest()[:8]
+V_CSS, V_JS = _h('style.css'), _h('app.js')
 SITE = 'https://thehusna.com'
 TODAY = '2026-12-02'
 SITE_NAME = 'Esmâü’l-Hüsnâ'
@@ -100,13 +102,13 @@ def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og
 <link rel="preload" href="/assets/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/newsreader-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>{THEME_BOOT}</script>
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v={V_CSS}">
 {extra_head}</head>
 <body>
 <a class="skip" href="#metin">İçeriğe geç</a>
 <div class="wrap">
 <header class="masthead">
-<a href="/" class="ink-link brand">{SITE_NAME}</a>
+<a href="/" class="ink-link brand" aria-label="The Husna — ana sayfa">THE HUSNA</a>
 <nav class="nav" aria-label="Ana gezinti">{nav}<button type="button" id="theme-toggle" class="plain-link" aria-label="Gece görünümüne geç">Gece</button></nav>
 </header>
 <main id="metin" tabindex="-1">
@@ -114,7 +116,7 @@ def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og
 </main>
 <footer class="footer">Notların ve işaretlerin yalnızca bu tarayıcıda saklanır; hiçbir sunucuya gönderilmez. Tarayıcı verisini silersen kaybolur — Defter’den yedek alabilirsin.</footer>
 </div>
-{scripts}<script src="/assets/app.js" defer></script>
+{scripts}<script src="/assets/app.js?v={V_JS}" defer></script>
 </body>
 </html>
 '''
@@ -157,24 +159,25 @@ steps_html = ''.join(
     for i, (r, lab, _s) in enumerate(LEVELS))
 first = E[0]
 strip_html = ''.join(f'<a href="{url_of(e)}" data-id="{e["num"]}" aria-label="{e["num"]} {escape(e["name"])}"><i></i></a>' for e in E)
-home_body = f'''<p class="tagline">{TAGLINE}</p>
+slides = ''.join('<div class="slide">' + ''.join(f'<p>{mk_para(p)}</p>' for p in mk['paras'][i:i + 2]) + '</div>' for i in range(0, len(mk['paras']), 2))
+home_body = f'''<p class="tagline">{SITE_NAME}: {TAGLINE}</p>
 <section class="journey" aria-labelledby="yolculuk"><h2 class="section-title" id="yolculuk">Yolculuk <span id="journey-count" class="tnum"></span></h2>
 <div class="strip" id="strip">{strip_html}</div></section>
 <aside class="today" id="today" hidden aria-label="Bugünün ismi"></aside>
 <article>
-<div class="kicker">{escape(strip_tags(mk['kicker']).replace(' · ', ' · '))}</div>
-<h1 class="page-title">{escape(strip_tags(mk['title']))}</h1>
+<section class="frame mk" aria-labelledby="mk-title">
+<div class="kicker">{escape(strip_tags(mk['kicker']))}</div>
+<h1 class="page-title" id="mk-title">{escape(strip_tags(mk['title']))}</h1>
 <p class="lead">{escape(strip_tags(mk['lead']))}</p>
-<div class="prose">{mk_html}</div>
+<div class="swipe prose" id="mk-swipe">{slides}</div>
+</section>
 
-<section class="block" aria-labelledby="refakat">
-<h2 class="section-title" id="refakat">{escape(refakat_head.strip())} · {escape(refakat_sub.strip().capitalize() if False else refakat_sub.strip())}</h2>
+<section class="frame" aria-labelledby="refakat">
+<h2 class="section-title" id="refakat">{escape(refakat_head.strip())} · {escape(refakat_sub.strip())}</h2>
 <p class="ink-soft">{escape(refakat_p)}</p>
 </section>
 
-<p class="colophon"><span class="label">{escape(col_label.strip())}</span>{escape(col_text.strip())}</p>
-
-
+<section class="frame colophon" aria-label="{escape(col_label.strip())}"><span class="label">{escape(col_label.strip())}</span>{escape(col_text.strip())}</section>
 
 <p class="cta" style="display:flex;flex-wrap:wrap;gap:8px 28px"><a href="/yedi-kademe/" class="underlined-link">Yedi kademeyi gör →</a><a href="{url_of(first)}" class="underlined-link">İlk sayfadan başla: {first['num']}. {escape(first['name'])} →</a></p>
 </article>'''
@@ -199,7 +202,7 @@ for k, (r, lab, sub) in enumerate(LEVELS):
               f'<p class="rung-desc">{escape(book["steps"][k]["desc"])}</p>'
               f'<p class="rung-ex"><span class="label">{escape(first["name"])} sayfasından</span>{escape(ex)} '
               f'<a class="underlined-link" href="{url_of(first)}#k{k+1}">oku →</a></p></div>\n')
-kademe_body = f'''<p class="tagline">{TAGLINE}</p>
+kademe_body = f'''<p class="tagline">{SITE_NAME}: {TAGLINE}</p>
 <article>
 <div class="kicker">Yol Haritası</div>
 <h1 class="page-title">Zâhirden Bâtına Yedi Basamak</h1>
@@ -336,6 +339,7 @@ write('/404.html', page(
 # --------------------------------------------------------------- 7) varlıklar
 os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
 css = open(os.path.join(SRC, 'style.css'), encoding='utf-8').read()
+open(os.path.join(OUT, '_headers'), 'w').write('/*.html\n  Cache-Control: public, max-age=0, must-revalidate\n/\n  Cache-Control: public, max-age=0, must-revalidate\n/*/\n  Cache-Control: public, max-age=0, must-revalidate\n')
 open(os.path.join(OUT, 'assets', 'style.css'), 'w', encoding='utf-8').write(css)
 js = open(os.path.join(SRC, 'app.js'), encoding='utf-8').read().replace('/*SLUGS*/', ','.join(slugs))
 open(os.path.join(OUT, 'assets', 'app.js'), 'w', encoding='utf-8').write(js)

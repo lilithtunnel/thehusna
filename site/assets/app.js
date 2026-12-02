@@ -342,6 +342,61 @@
     document.addEventListener('click', function (ev) { if (!strip.contains(ev.target)) hideTip(); });
   }
 
+
+  /* ------------------------------------------- Mukaddime: kaydırmalı kartlar */
+  function initSwipe() {
+    var sw = $('#mk-swipe');
+    if (!sw) return;
+    var slides = $$('.slide', sw), cur = 0, timer = null;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    sw.classList.add('on'); sw.tabIndex = 0;
+    sw.setAttribute('role', 'region'); sw.setAttribute('aria-roledescription', 'kaydırılabilir kartlar');
+    sw.setAttribute('aria-label', 'Mukaddime');
+    var wrap = el('div', 'card-nav');
+    var prev = el('button', null, '← Önceki'), next = el('button', null, 'Sonraki →');
+    prev.type = next.type = 'button';
+    var dots = el('div', 'card-dots'), ds = [];
+    slides.forEach(function (s, i) {
+      var d = el('button'); d.type = 'button';
+      d.setAttribute('aria-label', (i + 1) + '. kart, toplam ' + slides.length);
+      d.addEventListener('click', function () { go(i); });
+      dots.appendChild(d); ds.push(d);
+    });
+    wrap.appendChild(prev); wrap.appendChild(dots); wrap.appendChild(next);
+    sw.parentNode.insertBefore(wrap, sw.nextSibling);
+    function fit() { sw.style.height = slides[cur].offsetHeight + 'px'; }
+    function paint() {
+      ds.forEach(function (d, i) {
+        if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+        if (i <= cur) d.classList.add('seen');
+      });
+      prev.disabled = cur === 0; next.disabled = cur === slides.length - 1;
+      slides.forEach(function (s, i) { s.setAttribute('aria-hidden', i === cur ? 'false' : 'true'); if ('inert' in s) s.inert = i !== cur; });
+    }
+    function go(i, instant) {
+      cur = Math.max(0, Math.min(slides.length - 1, i));
+      paint(); fit();
+      sw.scrollTo({ left: slides[cur].offsetLeft - sw.offsetLeft, behavior: instant || reduce ? 'auto' : 'smooth' });
+    }
+    sw.addEventListener('scroll', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        var i = Math.round(sw.scrollLeft / (sw.clientWidth || 1));
+        if (i !== cur && i >= 0 && i < slides.length) { cur = i; paint(); fit(); }
+      }, 60);
+    });
+    sw.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); }
+    });
+    prev.addEventListener('click', function () { go(cur - 1); });
+    next.addEventListener('click', function () { go(cur + 1); });
+    window.addEventListener('resize', function () { go(cur, true); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { go(cur, true); });
+    paint(); fit();
+  }
+
   /* ------------------------------------------------------ klavye gezintisi */
   function initKeys() {
     var prev = $('a[data-nav="prev"]'), next = $('a[data-nav="next"]');
@@ -569,6 +624,7 @@
     initReflection();
     initEntry();
     initHome();
+    initSwipe();
     initKeys();
     initFihrist();
     initDefter();
