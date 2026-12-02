@@ -16,7 +16,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
 
   // 1. Ana sayfa mukaddime ile açılıyor
   await page.goto(BASE + '/');
-  ok((await page.textContent('h1')).trim() === 'Eşikten Önce', 'ana sayfa h1 = Eşikten Önce');
+  ok((await page.textContent('h1')).trim() === 'Mukaddime · Eşikten Önce', 'ana sayfa h1 = Mukaddime · Eşikten Önce');
   const navTxt = await page.$$eval('.nav > a', els => els.map(e => e.textContent.trim()));
   ok(JSON.stringify(navTxt) === JSON.stringify(['Mukaddime', 'Yedi Kademe', 'Fihrist', 'Tasnif', 'Hâtime', 'Defter']), 'nav: ' + navTxt.join(' | '));
   ok((await page.getAttribute('.nav > a[aria-current]', 'href')) === '/', 'Mukaddime aktif');

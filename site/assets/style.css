@@ -882,3 +882,13 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 .today .links { flex-direction: column; align-items: center; gap: var(--sp1) 0; }
 /* Seyrüsülûk başlığı çerçevede ortalı (İsim kutusu gibi) */
 .home-top .journey .section-title { text-align: center; }
+/* Başlıklarda "ÜST ETİKET · Başlık" yan yana */
+.hd-a { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+.hd-sep { color: var(--muted); }
+.hd-b { text-transform: none; letter-spacing: normal; color: var(--ink); }
+.section-title .hd-b { letter-spacing: .02em; }
+/* Kaynak notu: ikinci paragraf yeni satırda */
+.colophon .col-p { margin: 0; }
+.colophon .col-p.first { display: inline; }
+.colophon .col-p + .col-p { margin-top: var(--sp2); }
+.colophon strong { font-weight: 700; color: var(--ink); }

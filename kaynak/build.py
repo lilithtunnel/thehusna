@@ -192,6 +192,14 @@ refakat_head, _, refakat_sub = refakat_title.partition('·')
 refakat_p = strip_tags(book['refakat']['paras'][0])
 colophon_raw = strip_tags(book['refakat']['paras'][1])
 col_label, _, col_text = colophon_raw.partition(':')
+def _bold(t):
+    t = re.sub(r'</?(?!strong\b)[a-z]+[^>]*>', '', t)
+    return escape(t.replace('<strong>', '\x01').replace('</strong>', '\x02')).replace('\x01', '<strong>').replace('\x02', '</strong>')
+_raw = book['refakat']['paras'][1]
+_m = re.match(r'\s*<strong>.*?</strong>', _raw)
+_rest = _raw[_m.end():].strip() if _m else _raw
+_p1, _sep, _p2 = _rest.partition(' Klasik şerh geleneğinden')
+col_html = _bold(_p1) + (f'</p><p class="col-p">{_bold("Klasik şerh geleneğinden" + _p2)}' if _sep else '')
 steps_html = ''.join(
     f'<li><span class="roman">{r}</span><div><span class="label">{escape(lab)}.</span> '
     f'<span class="desc">{escape(book["steps"][i]["desc"])}</span></div></li>'
@@ -207,18 +215,17 @@ home_body = f'''
 </div>
 <article>
 <section class="frame mk" aria-labelledby="mk-title">
-<div class="kicker">{escape(strip_tags(mk['kicker']))}</div>
-<h1 class="page-title" id="mk-title">{escape(strip_tags(mk['title']))}</h1>
+<h1 class="page-title" id="mk-title"><span class="hd-a">Mukaddime</span> <span class="hd-sep">·</span> <span class="hd-b">{escape(strip_tags(mk['title']))}</span></h1>
 <p class="lead">{escape(strip_tags(mk['lead']))}</p>
 <div class="swipe prose" data-label="Mukaddime" data-next-href="{url_of(first)}" data-next-label="İlk isimden başla →">{slides}</div>
 </section>
 
 <section class="frame" aria-labelledby="refakat">
-<h2 class="section-title" id="refakat">{escape(refakat_head.strip())} · {escape(refakat_sub.strip())}</h2>
+<h2 class="section-title" id="refakat"><span class="hd-a">{escape(refakat_head.strip())}</span> <span class="hd-sep">·</span> <span class="hd-b">{escape(refakat_sub.strip())}</span></h2>
 <p class="ink-soft">{escape(refakat_p)}</p>
 </section>
 
-<section class="frame colophon" aria-label="{escape(col_label.strip())}"><span class="label">{escape(col_label.strip())}</span>{escape(col_text.strip())}</section>
+<section class="frame colophon" aria-label="{escape(col_label.strip())}"><span class="label">{escape(col_label.strip())}</span><p class="col-p first">{col_html}</p></section>
 
 <p class="cta" style="display:flex;flex-wrap:wrap;gap:8px 28px"><a href="/yedi-kademe/" class="underlined-link">Yedi kademeyi gör →</a><a href="{url_of(first)}" class="underlined-link">İlk sayfadan başla: {first['num']}. {escape(first['name'])} →</a></p>
 </article>'''
