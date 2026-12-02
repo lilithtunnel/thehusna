@@ -190,7 +190,7 @@ steps_html = ''.join(
 first = E[0]
 strip_html = ''.join(f'<a href="{url_of(e)}" data-id="{e["num"]}" aria-label="{e["num"]} {escape(e["name"])}"><i></i></a>' for e in E)
 slides = ''.join('<div class="slide">' + ''.join(f'<p>{mk_para(p)}</p>' for p in mk['paras'][i:i + 2]) + '</div>' for i in range(0, len(mk['paras']), 2))
-home_body = f'''<p class="tagline">{SITE_NAME}: {TAGLINE}</p>
+home_body = f'''<p class="tagline"><span>{SITE_NAME}: {TAGLINE.split(' Yedi ')[0]}</span> <span>Yedi {TAGLINE.split(' Yedi ',1)[1]}</span></p>
 <div class="home-top">
 <section class="journey" aria-labelledby="yolculuk"><h2 class="section-title" id="yolculuk">Yolculuk <span id="journey-count" class="tnum"></span></h2>
 <div class="strip" id="strip">{strip_html}</div></section>

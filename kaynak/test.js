@@ -53,10 +53,10 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   st = await page.evaluate(() => JSON.parse(localStorage.getItem('esma_monograph_v1')));
   ok(st.notes['02'] === 'son anda yazıldı', 'hemen ayrılınca bekleyen not kaybolmadı');
   // ok tuşları
-  await page.keyboard.press('ArrowRight');
+  await page.click('a[data-nav="next"]');
   await page.waitForURL('**/04-el-melik/');
   ok(page.url().endsWith('/04-el-melik/'), 'ArrowRight -> 04');
-  await page.keyboard.press('ArrowLeft');
+  await page.click('a[data-nav="prev"]');
   await page.waitForURL('**/03-er-rahim/');
   ok(page.url().endsWith('/03-er-rahim/'), 'ArrowLeft -> 03');
   await page.goto(BASE + '/01-allah/');

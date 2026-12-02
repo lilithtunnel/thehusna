@@ -10,7 +10,7 @@ for (const w of [360,390,1000]) {
     const tc=getComputedStyle(document.querySelector('.tagline')).color, pc=getComputedStyle(document.querySelector('.page-title')).color;
     return {bs,ts,pt,sameColor:tc===pc,brandTop:br.getBoundingClientRect().top,toolsTop:t.getBoundingClientRect().top,navTop:n.getBoundingClientRect().top,navScroll:n.scrollWidth>n.clientWidth+1,over:document.documentElement.scrollWidth<=innerWidth}});
   console.log(w,JSON.stringify(m));
-  ok(m.ts===m.pt && m.sameColor,w+' tagline = Eşikten Önce punto/renk');
+  ok(Math.abs(parseFloat(m.bs)/parseFloat(m.ts)-1.618)<0.05 && !m.sameColor,w+' tagline = marka/φ, ara ton');
   ok(m.over,w+' taşma yok');
   ok(Math.abs(m.brandTop-m.toolsTop)<14,w+' marka ve araçlar aynı satır');
   ok(errs.length===0,w+' konsol temiz '+errs.join('|'));
