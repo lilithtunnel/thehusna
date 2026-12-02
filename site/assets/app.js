@@ -49,7 +49,7 @@
       b.setAttribute('aria-label', t === 'night' ? 'Gündüz görünümüne geç' : 'Gece görünümüne geç');
     }
     var m = $('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', t === 'night' ? '#141413' : '#FAF8F5');
+    if (m) m.setAttribute('content', t === 'night' ? '#211F1C' : '#F1EBDF');
   }
   function toggleTheme() {
     var next = currentTheme() === 'night' ? 'day' : 'night';

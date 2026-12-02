@@ -34,23 +34,23 @@
 :root,
 [data-theme="day"] {
   color-scheme: light;
-  --paper: #FAF8F5;
-  --ink: #1C1B19;
-  --ink-soft: #44413C;
-  --muted: #6B665D;
-  --rule: #E7E3DB;
-  --field: #8B857A;
+  --paper: #F1EBDF;      /* sıcak, parlamayan krem kâğıt */
+  --ink: #2A2621;        /* saf siyah değil, yumuşak kahve-siyah */
+  --ink-soft: #4A4439;
+  --muted: #6A6355;
+  --rule: #DDD4C2;
+  --field: #8A8170;
   --accent: #7A3E2E;
 }
 [data-theme="night"] {
   color-scheme: dark;
-  --paper: #141413;
-  --ink: #DDDAD2;
-  --ink-soft: #C2BEB4;
-  --muted: #8F8B81;
-  --rule: #252421;
-  --field: #77736A;
-  --accent: #C78A74;
+  --paper: #211F1C;      /* bir ton açık, sıcak koyu */
+  --ink: #E4E0D6;
+  --ink-soft: #CBC6BA;
+  --muted: #9C978B;
+  --rule: #36332E;
+  --field: #7C776C;
+  --accent: #D39B84;
 }
 
 /* ---- Temel ---- */
@@ -130,8 +130,8 @@ main:focus { outline: none; }
   gap: 12px 0; padding-bottom: 16px; margin-bottom: 64px; border-bottom: 1px solid var(--rule);
 }
 .brand { font-style: italic; font-size: 17px; }
-.nav { display: flex; align-items: baseline; gap: 20px; font-size: 14px; }
-@media (min-width: 640px) { .nav { gap: 24px; } }
+.nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; font-size: 14px; }
+@media (min-width: 640px) { .nav { gap: 4px 22px; } }
 
 /* ---- Alan çizgisi (yazı ve arama) ---- */
 .paper-input, .paper-textarea {
@@ -217,6 +217,23 @@ main:focus { outline: none; }
 .final { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--rule); }
 .final .question { font-style: italic; font-size: 18px; margin-bottom: 24px; }
 .final .amin { font-style: italic; color: var(--muted); margin-top: 40px; text-align: center; }
+
+/* ---- Yedi Kademe ---- */
+.ladder { position: relative; margin-top: 8px; }
+.ladder::before { content: ''; position: absolute; left: 5px; top: 14px; bottom: 14px; width: 1px; background: var(--rule); }
+.rung { position: relative; padding: 0 0 36px 36px; }
+.rung:last-child { padding-bottom: 0; }
+.dotm { position: absolute; left: 0; top: 9px; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--accent); background: var(--paper); }
+.dotm::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; background: var(--accent); opacity: var(--p); }
+.rung-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+.rung-head .roman { color: var(--accent); font-size: 13px; letter-spacing: .14em; }
+.rung-head h2 { font-size: 22px; line-height: 1.4; color: var(--ink); }
+.rung-head .sub { font-style: italic; font-size: 14px; color: var(--muted); }
+.rung-desc { color: var(--ink-soft); font-size: 17px; }
+.rung-ex { margin-top: 14px; padding-left: 16px; border-left: 1px solid var(--rule); font-size: 15px; line-height: 1.7; color: var(--muted); font-style: italic; }
+.rung-ex .label { display: block; font-style: normal; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 2px; }
+.rung-ex a { font-style: normal; white-space: nowrap; }
+.ladder-end { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 17px; }
 
 /* ---- Fihrist ---- */
 .toc-controls { display: flex; flex-direction: column; gap: 16px; margin-bottom: 8px; }
