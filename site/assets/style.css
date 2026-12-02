@@ -880,3 +880,5 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 }
 /* İsim kutusu: "Son baktığın" köprüsü "Bu ismi oku"nun altında */
 .today .links { flex-direction: column; align-items: center; gap: var(--sp1) 0; }
+/* Seyrüsülûk başlığı çerçevede ortalı (İsim kutusu gibi) */
+.home-top .journey .section-title { text-align: center; }
