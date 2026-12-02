@@ -429,3 +429,5 @@ body { font-size: 17px; line-height: 1.618; }
 .toc-group > summary { padding: var(--sp2) 0; }
 .rung-head h2 { font-size: calc(17px * 1.272); }
 .ladder-end { margin-top: var(--sp2); gap: var(--sp1) var(--sp3); }
+
+.card-nav > button.bridge { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }

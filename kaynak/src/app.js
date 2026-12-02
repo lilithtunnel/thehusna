@@ -385,7 +385,11 @@
         if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
         if (i <= cur) d.classList.add('seen');
       });
-      prev.disabled = cur === 0; next.disabled = cur === slides.length - 1;
+      var bridge = sw.getAttribute('data-next-href'), lastCard = cur === slides.length - 1;
+      prev.disabled = cur === 0;
+      next.disabled = lastCard && !bridge;
+      next.textContent = lastCard && bridge ? (sw.getAttribute('data-next-label') || 'Devam →') : 'Sonraki →';
+      next.classList.toggle('bridge', lastCard && !!bridge);
       slides.forEach(function (s, i) { s.setAttribute('aria-hidden', i === cur ? 'false' : 'true'); if ('inert' in s) s.inert = i !== cur; });
     }
     function go(i, instant) {
@@ -406,7 +410,10 @@
       else if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); }
     });
     prev.addEventListener('click', function () { go(cur - 1); });
-    next.addEventListener('click', function () { go(cur + 1); });
+    next.addEventListener('click', function () {
+      var bridge = sw.getAttribute('data-next-href');
+      if (cur === slides.length - 1 && bridge) location.href = bridge; else go(cur + 1);
+    });
     window.addEventListener('resize', function () { go(cur, true); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { go(cur, true); });
     paint(); fit();

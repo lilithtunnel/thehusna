@@ -47,6 +47,12 @@ for (const [u,n] of [['/yedi-kademe/',7],['/hatime/',7],['/',6]]) {
   await q.goto(B+u);await q.waitForTimeout(500);
   ok(await q.locator('.swipe.on .slide').count()===n && await q.locator('.frame .card-dots button').count()===n, u+' '+n+' kart');
 }
+// Mukaddime köprüsü
+await q.goto(B+'/');await q.waitForTimeout(400);
+for(let i=0;i<5;i++){await q.click('.frame .card-nav > button:last-child');await q.waitForTimeout(250);}
+ok((await q.textContent('.frame .card-nav > button:last-child')).includes('1. isme geç'),'son kartta köprü düğmesi');
+await q.click('.frame .card-nav > button:last-child');await q.waitForTimeout(500);
+ok(q.url().includes('/01-allah/'),'köprü 1. isme götürür');
 // Fihrist grupları
 await q.goto(B+'/fihrist/');await q.waitForTimeout(300);
 ok(await q.locator('.toc-group').count()===11,'11 grup');
