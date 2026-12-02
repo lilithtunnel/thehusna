@@ -320,7 +320,7 @@
       box.appendChild(el('div', 'nm', cur.name));
       box.appendChild(el('p', 'sb', cur.sub));
       var links = el('div', 'links');
-      var a1 = el('a', 'underlined-link', last || label !== 'İlk isim' ? 'Bu ismi oku →' : 'İlk ismi oku →'); a1.href = '/' + cur.slug + '/'; links.appendChild(a1);
+      var a1 = el('a', 'underlined-link', last || label !== 'İlk isim' ? 'Bu ismi oku →' : 'İlk ismi oku →'); a1.href = '/' + cur.slug + '/'; a1.className += ' stretch'; links.appendChild(a1);
       if (last && last.id !== cur.id) {
         var a2 = el('a', 'underlined-link', 'Son baktığın: ' + last.id + ' ' + last.name + ' →'); a2.href = '/' + last.slug + '/'; links.appendChild(a2);
       }

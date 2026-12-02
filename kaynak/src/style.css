@@ -546,3 +546,11 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 .today .rot:hover, .today .rot:focus-visible { color: var(--accent); }
 .today { position: relative; }
 @media (prefers-reduced-motion: reduce) { .today { transition: none; } }
+
+/* Bugünün ismi çerçevesinin her yeri köprü: ana bağlantı kutuyu kaplar */
+.today .stretch::after { content: ''; position: absolute; inset: 0; z-index: 0; }
+.today .links a:not(.stretch), .today .rot { position: relative; z-index: 1; }
+.today { cursor: pointer; transition: opacity 1.1s ease-in-out, border-color .2s; }
+.today:hover { border-color: var(--accent); }
+.today .stretch:focus-visible { outline: 0; }
+.today:has(.stretch:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
