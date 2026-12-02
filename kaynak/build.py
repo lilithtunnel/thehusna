@@ -156,9 +156,11 @@ steps_html = ''.join(
     f'<span class="desc">{escape(book["steps"][i]["desc"])}</span></div></li>'
     for i, (r, lab, _s) in enumerate(LEVELS))
 first = E[0]
-strip_html = ''.join(f'<a href="{url_of(e)}" data-id="{e["num"]}" aria-label="{e["num"]} {escape(e["name"])}" title="{e["num"]} · {escape(e["name"])}"><i></i></a>' for e in E)
+strip_html = ''.join(f'<a href="{url_of(e)}" data-id="{e["num"]}" aria-label="{e["num"]} {escape(e["name"])}"><i></i></a>' for e in E)
 home_body = f'''<p class="tagline">{TAGLINE}</p>
-<aside class="today" id="today" hidden aria-label="Bugün ve yolculuk"></aside>
+<section class="journey" aria-labelledby="yolculuk"><h2 class="section-title" id="yolculuk">Yolculuk <span id="journey-count" class="tnum"></span></h2>
+<div class="strip" id="strip">{strip_html}</div></section>
+<aside class="today" id="today" hidden aria-label="Bugünün ismi"></aside>
 <article>
 <div class="kicker">{escape(strip_tags(mk['kicker']).replace(' · ', ' · '))}</div>
 <h1 class="page-title">{escape(strip_tags(mk['title']))}</h1>
@@ -172,9 +174,7 @@ home_body = f'''<p class="tagline">{TAGLINE}</p>
 
 <p class="colophon"><span class="label">{escape(col_label.strip())}</span>{escape(col_text.strip())}</p>
 
-<section class="journey" aria-labelledby="yolculuk"><h2 class="section-title" id="yolculuk">Yolculuk <span id="journey-count" class="tnum"></span></h2>
-<div class="strip" id="strip">{strip_html}</div>
-<p class="hint">Bir ismin yedinci kademesine vardığında nokta dolar. Bu işaretler yalnızca bu cihazda kalır.</p></section>
+
 
 <p class="cta" style="display:flex;flex-wrap:wrap;gap:8px 28px"><a href="/yedi-kademe/" class="underlined-link">Yedi kademeyi gör →</a><a href="{url_of(first)}" class="underlined-link">İlk sayfadan başla: {first['num']}. {escape(first['name'])} →</a></p>
 </article>'''

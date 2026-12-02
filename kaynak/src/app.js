@@ -310,6 +310,36 @@
     });
     var c = $('#journey-count');
     if (c) c.textContent = '· ' + reads.length + ' / 99';
+
+    // İmleç / odak / dokunuşla isim ipucu
+    var tip = el('div', 'tip'); tip.setAttribute('aria-hidden', 'true'); document.body.appendChild(tip);
+    var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+    var armed = null;
+    function showTip(a) {
+      var id = a.getAttribute('data-id'), nm = '';
+      ESMA.forEach(function (e) { if (e.id === id) nm = e.name; });
+      tip.textContent = id + ' · ' + nm;
+      var st = reads.indexOf(id) !== -1 ? 'okundu' : '';
+      if (t && id === t.id) st = st ? st + ' · bugün' : 'bugün';
+      if (st) tip.appendChild(el('small', null, st));
+      tip.classList.add('on');
+      var r = a.getBoundingClientRect(), w = tip.offsetWidth;
+      var x = r.left + window.pageXOffset + r.width / 2 - w / 2;
+      x = Math.max(8, Math.min(x, document.documentElement.clientWidth - w - 8));
+      tip.style.left = x + 'px';
+      tip.style.top = (r.top + window.pageYOffset - tip.offsetHeight - 6) + 'px';
+    }
+    function hideTip() { tip.classList.remove('on'); armed = null; }
+    $$('a', strip).forEach(function (a) {
+      a.addEventListener('mouseenter', function () { if (!touch) showTip(a); });
+      a.addEventListener('mouseleave', function () { if (!touch) hideTip(); });
+      a.addEventListener('focus', function () { if (!touch) showTip(a); });
+      a.addEventListener('blur', function () { if (!touch) hideTip(); });
+      a.addEventListener('click', function (ev) {
+        if (touch && armed !== a) { ev.preventDefault(); armed = a; showTip(a); }
+      });
+    });
+    document.addEventListener('click', function (ev) { if (!strip.contains(ev.target)) hideTip(); });
   }
 
   /* ------------------------------------------------------ klavye gezintisi */
