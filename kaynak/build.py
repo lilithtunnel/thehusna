@@ -86,10 +86,10 @@ THEME_BOOT = ("(function(){try{var s=JSON.parse(localStorage.getItem('esma_monog
               "document.documentElement.setAttribute('data-theme',t);"
               "var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.setAttribute('content',t==='night'?'#211F1C':'#F1EBDF')}catch(e){}})();")
 
-def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og_type='website',
+def page(*, title, desc, path, body, active=None, tagline=False, og_image='/og/default.png', og_type='website',
          prev=None, next_=None, extra_head='', scripts=''):
     canon = SITE + path
-    title = 'THE HUSNA — ' + title.replace(' — ', ': ', 1)
+    tagline_html = (f'<p class="tagline"><span>{SITE_NAME}: {TAGLINE.split(" Yedi ")[0]}</span> <span>Yedi {TAGLINE.split(" Yedi ",1)[1]}</span></p>' if tagline else '')
     nav = ''.join(
         f'<a href="{href}" class="plain-link"' + (' aria-current="page"' if key == active else '') + f'>{T["nav"][key]}</a>'
         for href, key in NAV)
@@ -115,7 +115,7 @@ def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og
 {alternates}{links}<meta name="theme-color" content="#F1EBDF">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="color-scheme" content="light dark">
-<meta property="og:site_name" content="{SITE_NAME}">
+<meta property="og:site_name" content="THE HUSNA">
 <meta property="og:locale" content="{T["og_locale"]}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{attr(title)}">
@@ -142,7 +142,7 @@ def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og
 <header class="masthead">
 <a href="/" class="ink-link brand" aria-label="{T["brand_aria"]}">THE HUSNA</a>
 <div class="mast-tools"><button type="button" id="search-open" class="icon-btn" aria-haspopup="dialog" aria-label="{T["search_aria"]}" title="{T["search"]} ( / )">{ICON_SEARCH}<span class="lbl">{T["search"]}</span></button><button type="button" id="theme-toggle" class="icon-btn" aria-label="{T["night_aria"]}" title="{T["night"]}">{ICON_THEME}<span class="lbl">{T["night"]}</span></button>{lang_menu}</div>
-<p class="tagline"><span>{SITE_NAME}: {TAGLINE.split(' Yedi ')[0]}</span> <span>Yedi {TAGLINE.split(' Yedi ',1)[1]}</span></p>
+{tagline_html}
 <nav class="nav" aria-label="{T["nav_aria"]}">{nav}</nav>
 </header>
 <main id="metin" tabindex="-1">
@@ -219,7 +219,8 @@ home_body = f'''
 <p class="cta" style="display:flex;flex-wrap:wrap;gap:8px 28px"><a href="/yedi-kademe/" class="underlined-link">Yedi kademeyi gör →</a><a href="{url_of(first)}" class="underlined-link">İlk sayfadan başla: {first['num']}. {escape(first['name'])} →</a></p>
 </article>'''
 write('/index.html', page(
-    title='Esmâü’l-Hüsnâ — Zâhirden Bâtına Yedi Kademeli Tefekkür Rehberi',
+    title='THE HUSNA — Esmâü’l-Hüsnâ: Zâhirden Bâtına Yedi Kademeli Tefekkür ve Seyrüsülûk Rehberi',
+    tagline=True,
     desc='Doksan dokuz ismin her biri için lügat, nass, kâinat, ahlâk, kalp ve irfân boyunca yedi kademeli tefekkür. Önce eşikten önce: mukaddime.',
     path='/', body=home_body, active='home',
     scripts='<script src="/assets/names.js"></script>\n'))
@@ -246,7 +247,7 @@ kademe_body = f'''<article>
 <p class="ladder-end"><a href="/" class="underlined-link">← Mukaddime</a><a href="{url_of(first)}" class="underlined-link">İlk isimden başla →</a><a href="/fihrist/" class="underlined-link">Fihrist →</a></p>
 </article>'''
 write('/yedi-kademe/index.html', page(
-    title=f'Yedi Kademe — Zâhirden Bâtına Yol Haritası — {SITE_NAME}',
+    title='Yedi Kademe: Zâhirden Bâtına Yol Haritası — THE HUSNA',
     desc='Her ismin yedi kademesi: lügat, nass, kâinat, ahlâk, kalp, irfân ve en bâtın. Zâhirden bâtına yol haritası.',
     path='/yedi-kademe/', body=kademe_body, active='kademe'))
 
@@ -280,7 +281,7 @@ def entry_page(i, e):
 <button type="button" id="mark-toggle" class="plain-link" aria-pressed="false">Sonra dönmek üzere işaretle</button></div>
 </section>
 </article>'''
-    title = f"{e['name']} · {e['num']}/99 — {SITE_NAME}"
+    title = f"{e['name']} ({e['num']}/99) — THE HUSNA"
     desc = f"{e['subtitle']} Yedi kademeli tefekkür: kök, nass, kâinat, ahlâk, kalp, irfân."
     write(url_of(e), page(title=title, desc=desc, path=url_of(e), body=body,
                           og_image=f"/og/{e['slug']}.png", og_type='article',
@@ -315,7 +316,7 @@ fihrist_body = f'''<section>
 <p class="empty" id="toc-empty" hidden>Aranan ölçüte uyan bir isim bulunamadı.</p>
 </section>'''
 write('/fihrist/', page(
-    title=f'Fihrist — Doksan Dokuz İsim · {SITE_NAME}',
+    title='Fihrist: Doksan Dokuz İsim — THE HUSNA',
     desc='Esmâü’l-Hüsnâ’nın doksan dokuz ismi: Tirmizî tertibiyle, Arapça hattı, kökü ve kısa anlamıyla içindekiler dizini.',
     path='/fihrist/', body=fihrist_body, active='fihrist'))
 
@@ -364,7 +365,7 @@ tasnif_body = f'''<section class="frame">
 <p class="tas-note">Bazı isimler iki türü birlikte taşır (örneğin Celâl ve Cemâl, Zât ve Sıfat); burada kitabın başlığındaki ilk tür esas alınmıştır.</p>
 </section>'''
 write('/tasnif/', page(
-    title=f'Tasnif — İsim Türleri · {SITE_NAME}',
+    title='Tasnif: İsim Türleri — THE HUSNA',
     desc='Doksan dokuz ismin türlere göre dizini: Cemâl, Celâl, Zât, Fiil ve Tenzîh.',
     path='/tasnif/', body=tasnif_body, active='tasnif'))
 
@@ -393,7 +394,7 @@ hatime_body = f'''<article>
 {pager((url_of(last), f"{last['num']} {last['name']}"), ('/defter/', 'Defter'), mid=('/fihrist/', 'Fihrist'))}
 </article>'''
 write('/hatime/', page(
-    title=f'Eşikten Sonra — Hâtime · {SITE_NAME}',
+    title='Eşikten Sonra: Hâtime — THE HUSNA',
     desc='Doksan dokuz ismin ardından: isimlerle yaşamak sayfa kapandıktan sonra başlar. Hâtime ve son tefekkür işareti.',
     path='/hatime/', body=hatime_body, active='hatime', prev=url_of(last), next_='/defter/'))
 
@@ -417,7 +418,7 @@ defter_body = '''<section>
 names_js = json.dumps([{'id': e['num'], 'slug': e['slug'], 'name': e['name'], 'ar': e['arabic'],
                         'sub': e['subtitle'], 'q': e['reflection']} for e in E], ensure_ascii=False, separators=(',', ':'))
 write('/defter/', page(
-    title=f'Defter — Tefekkür Notların · {SITE_NAME}',
+    title='Defter: Tefekkür Notların — THE HUSNA',
     desc='Tefekkür notların ve sonra dönmek üzere işaretlediğin sayfalar; yalnızca bu cihazda saklanır.',
     path='/defter/', body=defter_body, active='defter',
     extra_head='<meta name="robots" content="noindex">\n',
@@ -425,7 +426,7 @@ write('/defter/', page(
 
 # ------------------------------------------------------------------- 6) 404
 write('/404.html', page(
-    title=f'Sayfa bulunamadı · {SITE_NAME}', desc='Aradığın sayfa bulunamadı.', path='/404.html',
+    title='Sayfa bulunamadı — THE HUSNA', desc='Aradığın sayfa bulunamadı.', path='/404.html',
     extra_head='<meta name="robots" content="noindex">\n',
     body='''<section><div class="kicker">404</div><h1 class="page-title">Bu eşik açılmıyor.</h1>
 <p class="ink-soft" style="margin-bottom:24px">Aradığın sayfa yok ya da yeri değişmiş. Mukaddime’den ya da fihristten devam edebilirsin.</p>

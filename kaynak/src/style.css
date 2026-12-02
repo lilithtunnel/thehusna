@@ -532,3 +532,6 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
   .mast-tools { order: -1; flex: 0 0 100%; justify-content: flex-end; }
   .brand { flex: 0 0 100%; }
 }
+
+/* Dar telefonda altı menü bağlantısı da sığsın */
+@media (max-width: 380px) { .nav { gap: 0 8px; font-size: 12.5px; } }
