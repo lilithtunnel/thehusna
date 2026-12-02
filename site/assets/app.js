@@ -151,6 +151,17 @@
   }
 
 
+
+  /* Kart değişince yeni karta çok hafif bir koyulaşma verir (dikkat geçişi hissi) */
+  function pulse(node) {
+    if (!node || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    node.classList.remove('pulse');
+    void node.offsetWidth;
+    node.classList.add('pulse');
+    node.addEventListener('animationend', function h() { node.classList.remove('pulse'); node.removeEventListener('animationend', h); });
+  }
+  function maxH(nodes) { return Math.max.apply(null, nodes.map(function (n) { return n.offsetHeight; })); }
+
   /* ---------------------------------------- okundu / kaldığın yer / kartlar */
   function markRead(id) {
     if (store.read.indexOf(id) !== -1) return;
@@ -174,10 +185,12 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function isCards() { return lv.classList.contains('cards'); }
-    function fit() { if (isCards() && cards[cur]) lv.style.height = cards[cur].offsetHeight + 'px'; }
+    function fit() { if (isCards()) lv.style.height = maxH(cards) + 'px'; }
+    var shown = -1;
     function seen(i) { return !!(nav && nav.dots[i] && nav.dots[i].classList.contains('seen')); }
     function paint() {
       if (!nav) return;
+      if (shown !== cur) { if (shown !== -1) pulse(cards[cur]); shown = cur; }
       nav.dots.forEach(function (d, i) {
         if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
         if (i <= cur) d.classList.add('seen');
@@ -242,7 +255,7 @@
     }
     function onResize() { go(cur, true); }
     function disable() {
-      lv.classList.remove('cards');
+      lv.classList.remove('cards'); shown = -1;
       ['role', 'aria-roledescription', 'aria-label'].forEach(function (n) { lv.removeAttribute(n); });
       lv.style.height = '';
       cards.forEach(function (c) { c.removeAttribute('aria-hidden'); if ('inert' in c) c.inert = false; });
@@ -364,8 +377,10 @@
     });
     wrap.appendChild(prev); wrap.appendChild(dots); wrap.appendChild(next);
     sw.parentNode.insertBefore(wrap, sw.nextSibling);
-    function fit() { sw.style.height = slides[cur].offsetHeight + 'px'; }
+    function fit() { sw.style.height = maxH(slides) + 'px'; }
+    var shown = -1;
     function paint() {
+      if (shown !== cur) { if (shown !== -1) pulse(slides[cur]); shown = cur; }
       ds.forEach(function (d, i) {
         if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
         if (i <= cur) d.classList.add('seen');

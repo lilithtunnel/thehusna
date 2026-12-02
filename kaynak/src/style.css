@@ -41,6 +41,7 @@
   --rule: #DDD4C2;
   --field: #8A8170;
   --accent: #7A3E2E;
+  --shift: rgba(40, 28, 10, .075);
 }
 [data-theme="night"] {
   color-scheme: dark;
@@ -51,6 +52,7 @@
   --rule: #36332E;
   --field: #7C776C;
   --accent: #D39B84;
+  --shift: rgba(0, 0, 0, .22);
 }
 
 /* ---- Temel ---- */
@@ -197,7 +199,7 @@ main:focus { outline: none; }
 .levels.cards {
   display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden;
   scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
-  margin: 0 -24px; transition: height .25s ease;
+  margin: 0 -24px; 
 }
 .levels.cards::-webkit-scrollbar { display: none; }
 .levels.cards .level, .levels.cards .level.last {
@@ -230,7 +232,7 @@ main:focus { outline: none; }
 .frame .lead { font-size: 18px; margin-bottom: 22px; }
 .frame.colophon { margin-top: 0; font-size: 14.5px; }
 .frame .section-title { margin-bottom: 10px; }
-.swipe.on { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; transition: height .25s ease; }
+.swipe.on { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;  }
 .swipe.on::-webkit-scrollbar { display: none; }
 .swipe.on .slide { margin: 0; flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; }
 .swipe .slide > p + p { margin-top: 18px; }
@@ -258,7 +260,7 @@ main:focus { outline: none; }
 .tip small { opacity: .75; margin-left: 8px; letter-spacing: 0; }
 
 /* ---- Mukaddime ve Hâtime ---- */
-.tagline { font-style: italic; font-size: 15px; color: var(--muted); margin: 0 0 18px; }
+.tagline { font-style: italic; font-size: 17.5px; line-height: 1.55; color: var(--muted); margin: 0 0 18px; }
 .page-title { font-size: 30px; line-height: 1.25; margin-bottom: 24px; }
 .lead { font-style: italic; font-size: 20px; line-height: 1.6; margin-bottom: 40px; }
 .prose > * + * { margin-top: 24px; }
@@ -380,3 +382,50 @@ main:focus { outline: none; }
 .tas-sec .section-title { margin-bottom: 4px; }
 .toc-name small { display: block; font-size: 11px; letter-spacing: .04em; text-transform: none; color: var(--muted); font-style: italic; white-space: normal; line-height: 1.35; }
 .tas-js .tas-sec[hidden] { display: none; }
+
+/* ---- Kart geçişinde minik koyulaşma ---- */
+@keyframes shift-dim { from { background-color: var(--shift); } to { background-color: transparent; } }
+.swipe.on .slide.pulse, .levels.cards .level.pulse { animation: shift-dim .75s ease-out; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .swipe.on .slide.pulse, .levels.cards .level.pulse { animation: none; } }
+
+/* ======================================================================
+   Altın oran (φ = 1.618) düzeni
+   Yazı: 14 → 22,65 (başlık/menü) · 17 → 27,5 → 44,5 (metin/başlık/hat)
+   Boşluk: 8 · 13 · 21 · 34 · 55 (Fibonacci, ardışık oranı → φ)
+   ====================================================================== */
+:root { --phi: 1.618; --sp1: 8px; --sp2: 13px; --sp3: 21px; --sp4: 34px; --sp5: 55px; }
+body { font-size: 17px; line-height: 1.618; }
+.wrap { max-width: 610px; padding: var(--sp4) var(--sp3) var(--sp5); }
+@media (min-width: 656px) { .wrap { padding: var(--sp4) 0 var(--sp5); } }
+.masthead { margin-bottom: var(--sp4); padding-bottom: var(--sp2); gap: var(--sp2) 0; }
+.nav { font-size: 14px; gap: 4px var(--sp3); }
+.brand { font-size: calc(14px * var(--phi)); letter-spacing: .2em; line-height: 1; }
+.tagline { font-size: 17px; line-height: var(--phi); margin-bottom: var(--sp3); }
+.page-title, .frame .page-title { font-size: calc(17px * var(--phi)); line-height: 1.25; margin-bottom: var(--sp2); }
+.lead, .frame .lead { font-size: calc(17px * 1.272); line-height: var(--phi); margin-bottom: var(--sp3); }
+.frame, .today { padding: var(--sp3); margin-bottom: var(--sp2); }
+.frame .kicker { margin-bottom: var(--sp1); }
+.frame .card-nav, .card-nav { margin: var(--sp2) 0 var(--sp3); }
+.frame .card-nav { margin-bottom: 0; }
+.entry-meta { margin-bottom: var(--sp3); }
+.entry-head { margin-bottom: var(--sp3); }
+.entry-head .ar { font-size: calc(17px * var(--phi) * var(--phi)); margin-bottom: var(--sp2); }
+.entry-head h1 { font-size: calc(17px * var(--phi)); margin-bottom: var(--sp1); }
+.entry-head .category { margin-bottom: var(--sp2); }
+.entry-head .subtitle { font-size: 17px; margin-bottom: var(--sp2); }
+.today .ar { font-size: calc(17px * var(--phi) * var(--phi)); }
+.today .nm { font-size: calc(17px * 1.272); }
+.levels.cards .level h2 .roman, .rung-head .roman { font-size: calc(17px * var(--phi)); }
+.levels.cards .level, .levels.cards .level.last { padding-top: var(--sp2); }
+.level { margin-bottom: var(--sp3); }
+.reflection { padding-top: var(--sp3); margin-bottom: var(--sp3); }
+.reflection .question { font-size: calc(17px * 1.127); margin-bottom: var(--sp3); }
+.footer { margin-top: var(--sp4); padding-top: var(--sp3); }
+.journey { margin-bottom: var(--sp3); }
+.home-top { gap: 0 var(--sp3); }
+@media (min-width: 656px) { .home-top { grid-template-columns: 1fr var(--phi-col, 1.618fr); } .home-top .today { margin-top: 28px; } }
+.strip { max-width: none; }
+.search-box { max-width: 610px; }
+.toc-group > summary { padding: var(--sp2) 0; }
+.rung-head h2 { font-size: calc(17px * 1.272); }
+.ladder-end { margin-top: var(--sp2); gap: var(--sp1) var(--sp3); }
