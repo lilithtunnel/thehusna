@@ -291,7 +291,7 @@ for i, e in enumerate(E): entry_page(i, e)
 # ----------------------------------------------------------------- 3) Fihrist
 def toc_row(e):
     s = fold(' '.join([e['num'], e['name'], e['arabic'], e['root'], e['subtitle'], e['category'], e['ebced']]))
-    return (f'<a href="{url_of(e)}" class="toc-row" data-id="{e["num"]}" data-s="{attr(s)}" title="{attr(e["subtitle"])}">'
+    return (f'<a href="{url_of(e)}" class="toc-row{' long' if len(e['name']) > 13 else ''}" data-id="{e["num"]}" data-s="{attr(s)}" title="{attr(e["subtitle"])}">'
             f'<span class="toc-num tnum"><span>{e["num"]}</span><span class="dot-slot"></span></span>'
             f'<span class="toc-name">{escape(e["name"])}</span>'
             f'<span class="ar toc-ar" dir="rtl" lang="ar">{escape(e["arabic"])}</span></a>\n')
