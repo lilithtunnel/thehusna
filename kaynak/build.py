@@ -12,6 +12,9 @@ SITE = 'https://thehusna.com'
 TODAY = '2026-12-02'
 SITE_NAME = 'Esmâü’l-Hüsnâ'
 TAGLINE = 'Zâhirden Bâtına Yedi Kademeli Tefekkür ve Seyrüsülûk Rehberi'
+INTRO = ('THE HUSNA, Allah’ın doksan dokuz ismini Tirmizî’nin rivayet ettiği tertiple bir araya getiren; '
+         'Esmâü’l-Hüsnâ’yı zâhirden bâtına yedi kademede tefekkür etme niyetiyle hazırlanmış bir seyrüsülûk rehberidir. '
+         'Tamamen ücretsizdir. Cihazına indirip çevrimdışı kullanabilir, defter özelliğiyle yalnızca senin erişebileceğin notlar alabilirsin.')
 
 book = json.load(open(BOOK, encoding='utf-8'))
 E = book['entries']
@@ -89,7 +92,7 @@ THEME_BOOT = ("(function(){try{var s=JSON.parse(localStorage.getItem('esma_monog
 def page(*, title, desc, path, body, active=None, tagline=False, og_image='/og/default.png', og_type='website',
          prev=None, next_=None, extra_head='', scripts=''):
     canon = SITE + path
-    tagline_html = (f'<p class="tagline"><span>{SITE_NAME}: {TAGLINE.split(" Yedi ")[0]}</span> <span>Yedi {TAGLINE.split(" Yedi ",1)[1]}</span></p>' if tagline else '')
+    tagline_html = (f'<p class="tagline lede">{escape(INTRO)}</p>' if tagline else '')
     nav = ''.join(
         f'<a href="{href}" class="plain-link"' + (' aria-current="page"' if key == active else '') + f'>{T["nav"][key]}</a>'
         for href, key in NAV)
@@ -222,7 +225,7 @@ home_body = f'''
 write('/index.html', page(
     title='THE HUSNA — Esmâü’l-Hüsnâ: Zâhirden Bâtına Yedi Kademeli Tefekkür ve Seyrüsülûk Rehberi',
     tagline=True,
-    desc='Doksan dokuz ismin her biri için lügat, nass, kâinat, ahlâk, kalp ve irfân boyunca yedi kademeli tefekkür.',
+    desc='Doksan dokuz ismin her biri için lügat, nass, kâinat, ahlâk, kalp ve irfân boyunca yedi kademeli tefekkür. Ücretsiz, çevrimdışı okunabilir.',
     path='/', body=home_body, active='home',
     scripts='<script src="/assets/names.js"></script>\n'))
 

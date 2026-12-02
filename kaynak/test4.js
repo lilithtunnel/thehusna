@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');const BASE=process.env.BASE||'http://localhost:8765';let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
 for(const w of [360,390,1000]){const p=await b.newPage({viewport:{width:w,height:800}});await p.goto(BASE+'/');await p.waitForTimeout(500);
- const m=await p.evaluate(()=>[...document.querySelectorAll('.tagline span')].map(s=>{const r=document.createRange();r.selectNodeContents(s);return r.getClientRects().length}));
+ const tl=await p.textContent('.tagline');ok(tl.startsWith('THE HUSNA, Allah’ın doksan dokuz ismini')&&tl.includes('Tamamen ücretsizdir'),w+' tanıtım cümlesi var');
  ok(m.every(x=>x===1),w+' alt başlık iki satır, her biri tek satır '+m);
  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),w+' taşma yok');
  ok((await p.textContent('.journey h2')).includes('Seyrüsülûk'),w+' Seyrüsülûk başlığı');await p.close()}
