@@ -896,3 +896,5 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 .home-top .journey .section-title, .home-top .today .label {
   font-size: 12px; letter-spacing: .14em; line-height: 18px; margin: 0 0 var(--sp2); display: block; font-weight: 400;
 }
+/* Kaynak notunda yazar adları: kalın değil, sekmelerdeki vurgu tonunda */
+.colophon strong { font-weight: 400; color: var(--accent); }
