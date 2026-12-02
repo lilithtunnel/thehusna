@@ -263,6 +263,7 @@ def entry_page(i, e):
 <p class="subtitle">{escape(e['subtitle'])}</p>
 <div class="ornament"></div>
 </header>
+{pager(prev, nxt).replace('class="pager"', 'class="pager pager-top"', 1)}
 <div class="levels" id="levels">
 {secs}</div>
 <section class="reflection" data-note-key="{e['num']}" aria-labelledby="tefekkur">
@@ -273,7 +274,6 @@ def entry_page(i, e):
 <div class="tools"><span id="save-indicator" class="save-note" role="status">kaydedildi</span>
 <button type="button" id="mark-toggle" class="plain-link" aria-pressed="false">Sonra dönmek üzere işaretle</button></div>
 </section>
-{pager(prev, nxt)}
 </article>'''
     title = f"{e['name']} · {e['num']}/99 — {SITE_NAME}"
     desc = f"{e['subtitle']} Yedi kademeli tefekkür: kök, nass, kâinat, ahlâk, kalp, irfân."

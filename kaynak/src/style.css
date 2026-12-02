@@ -516,3 +516,9 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 .lang > summary { padding: 5px 3px; }
 .masthead { gap: 4px var(--sp1); }
 @media (max-width: 655px) { .nav { gap: 0 10px; font-size: 13px; } }
+
+/* Önceki · Fihrist · Sonraki: kademelerden önce */
+.pager.pager-top { border-top: 0; border-bottom: 1px solid var(--rule); padding: 0 0 var(--sp2); margin-bottom: var(--sp2); }
+.pager-top .pager-name { font-size: 11px; }
+.pager-top ~ .view-bar { margin-top: 0; }
+@media (max-width: 655px) { .pager.pager-top { font-size: 14px; } .pager-top .pager-name { letter-spacing: .04em; } .view-bar { margin: 0 0 6px; } }

@@ -187,7 +187,7 @@
     var vb = el('button', 'plain-link'); vb.type = 'button';
     bar.appendChild(vb);
     var head = $('.entry-head', art);
-    head.parentNode.insertBefore(bar, head.nextSibling);
+    lv.parentNode.insertBefore(bar, lv);
     var nav = null, cur = 0, ro = null, io = null;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
