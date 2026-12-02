@@ -18,7 +18,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   await page.goto(BASE + '/');
   ok((await page.textContent('h1')).trim() === 'Eşikten Önce', 'ana sayfa h1 = Eşikten Önce');
   const navTxt = await page.$$eval('.nav a, .nav button', els => els.map(e => e.textContent.trim()));
-  ok(JSON.stringify(navTxt) === JSON.stringify(['Mukaddime', 'Yedi Kademe', 'Fihrist', 'Hâtime', 'Defter', 'Gece']), 'nav: ' + navTxt.join(' | '));
+  ok(JSON.stringify(navTxt) === JSON.stringify(['Mukaddime', 'Yedi Kademe', 'Fihrist', 'Hâtime', 'Defter', 'Ara', 'Gece']), 'nav: ' + navTxt.join(' | '));
   ok((await page.getAttribute('.nav a[aria-current]', 'href')) === '/', 'Mukaddime aktif');
   await page.evaluate(() => document.fonts.ready);
   ok(await page.evaluate(() => document.fonts.check('18px Newsreader')), 'Newsreader yüklendi');

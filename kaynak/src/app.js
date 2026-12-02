@@ -261,7 +261,7 @@
       io.observe(r);
     }
 
-    var pref = store.view || ((window.matchMedia && window.matchMedia('(max-width: 720px)').matches) ? 'cards' : 'flow');
+    var pref = store.view || 'cards';
     if (pref === 'cards') enable(); else { vb.textContent = 'Kart görünümü'; flowWatch(); }
     vb.addEventListener('click', function () {
       var toCards = !isCards();
@@ -345,13 +345,13 @@
 
   /* ------------------------------------------- Mukaddime: kaydırmalı kartlar */
   function initSwipe() {
-    var sw = $('#mk-swipe');
+    var sw = $('.swipe');
     if (!sw) return;
     var slides = $$('.slide', sw), cur = 0, timer = null;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     sw.classList.add('on'); sw.tabIndex = 0;
     sw.setAttribute('role', 'region'); sw.setAttribute('aria-roledescription', 'kaydırılabilir kartlar');
-    sw.setAttribute('aria-label', 'Mukaddime');
+    sw.setAttribute('aria-label', sw.getAttribute('data-label') || 'Kartlar');
     var wrap = el('div', 'card-nav');
     var prev = el('button', null, '← Önceki'), next = el('button', null, 'Sonraki →');
     prev.type = next.type = 'button';
@@ -397,6 +397,128 @@
     paint(); fit();
   }
 
+
+  /* ------------------------------------------------------------ site içi arama */
+  function foldMap(s) {
+    var f = '', map = [], i, ch, o, prevSpace = true;
+    for (i = 0; i < s.length; i++) {
+      ch = s.charAt(i);
+      if (/[’‘'`´ً-ٰٟ]/.test(ch)) continue;
+      o = FOLD[ch] || ch.toLowerCase();
+      if (ch === '-' || /\s/.test(ch)) o = ' ';
+      if (o === ' ') { if (prevSpace) continue; prevSpace = true; } else prevSpace = false;
+      f += o; map.push(i);
+    }
+    return { f: f, map: map };
+  }
+  function initSearch() {
+    var openers = $$('#search-open');
+    if (!openers.length) return;
+    var data = null, loading = false, overlay = null, input, list, meta, last = null, sel = -1;
+
+    function build() {
+      overlay = el('div', 'search-overlay'); overlay.hidden = true;
+      var box = el('div', 'search-box'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Sitede ara');
+      var top = el('div', 'search-top');
+      input = el('input'); input.type = 'search'; input.placeholder = 'İsim, kök, kavram ya da kelime ara…';
+      input.setAttribute('aria-label', 'Ara'); input.autocomplete = 'off'; input.spellcheck = false;
+      var close = el('button', null, 'Kapat'); close.type = 'button';
+      top.appendChild(input); top.appendChild(close);
+      meta = el('div', 'search-meta'); meta.setAttribute('role', 'status'); meta.setAttribute('aria-live', 'polite');
+      list = el('ul', 'search-results');
+      box.appendChild(top); box.appendChild(meta); box.appendChild(list);
+      overlay.appendChild(box); document.body.appendChild(overlay);
+      close.addEventListener('click', hide);
+      overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) hide(); });
+      input.addEventListener('input', run);
+      overlay.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { hide(); return; }
+        var links = $$('a', list);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          if (!links.length) return;
+          e.preventDefault();
+          sel = e.key === 'ArrowDown' ? Math.min(links.length - 1, sel + 1) : Math.max(-1, sel - 1);
+          links.forEach(function (a, i) { a.classList.toggle('sel', i === sel); });
+          if (sel >= 0) { links[sel].scrollIntoView({ block: 'nearest' }); } else input.focus();
+        } else if (e.key === 'Enter' && sel >= 0 && links[sel]) { location.href = links[sel].href; }
+        else if (e.key === 'Tab') { // odağı pencerede tut
+          var f = [input].concat($$('button', overlay), links), idx = f.indexOf(document.activeElement);
+          if (e.shiftKey && idx <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+          else if (!e.shiftKey && idx === f.length - 1) { e.preventDefault(); f[0].focus(); }
+        }
+      });
+    }
+    function show(opener) {
+      if (!overlay) build();
+      last = opener || document.activeElement;
+      overlay.hidden = false; document.body.style.overflow = 'hidden';
+      input.focus(); input.select();
+      if (!data && !loading) {
+        loading = true; meta.textContent = 'Dizin yükleniyor…';
+        fetch('/assets/search.json').then(function (r) { return r.json(); }).then(function (d) {
+          data = d.map(function (r) { return { id: r[0], name: r[1], ar: r[2], sub: r[3], url: r[4], text: r[5], fn: foldMap(r[1] + ' ' + r[3]).f, ft: foldMap(r[5]).f }; });
+          loading = false; run();
+        }).catch(function () { loading = false; meta.textContent = 'Arama dizini yüklenemedi. Bağlantını kontrol edip yeniden dene.'; });
+      } else run();
+    }
+    function hide() {
+      if (!overlay) return;
+      overlay.hidden = true; document.body.style.overflow = '';
+      if (last && last.focus) last.focus();
+    }
+    function snippet(r, q, firstTok) {
+      var src = r.text, fm = foldMap(src), at = fm.f.indexOf(firstTok);
+      if (at === -1) return null;
+      var s = fm.map[at], e = fm.map[Math.min(fm.map.length - 1, at + firstTok.length - 1)] + 1;
+      var from = Math.max(0, s - 70), to = Math.min(src.length, e + 110);
+      var p = el('p', 'sn');
+      p.appendChild(document.createTextNode((from > 0 ? '… ' : '') + src.slice(from, s)));
+      p.appendChild(el('mark', null, src.slice(s, e)));
+      p.appendChild(document.createTextNode(src.slice(e, to) + (to < src.length ? ' …' : '')));
+      return p;
+    }
+    function run() {
+      list.textContent = ''; sel = -1;
+      if (!data) return;
+      var q = foldMap(input.value).f.trim();
+      if (q.length < 2) { meta.textContent = 'En az iki harf yaz. Aksanlar ve “â, î, û” fark etmez.'; return; }
+      var toks = q.split(' ');
+      var res = [];
+      data.forEach(function (r) {
+        var inName = 0, inText = 0, ok = true;
+        toks.forEach(function (t) {
+          var a = r.fn.indexOf(t) !== -1, b = r.ft.indexOf(t) !== -1;
+          if (!a && !b) ok = false; else { if (a) inName++; if (b) inText++; }
+        });
+        if (!ok) return;
+        var score = inName * 100 + (r.fn.indexOf(q) === 0 ? 50 : 0) + Math.min(40, r.ft.split(toks[0]).length - 1);
+        res.push({ r: r, s: score });
+      });
+      res.sort(function (x, y) { return y.s - x.s; });
+      meta.textContent = res.length ? res.length + ' sonuç' + (res.length > 30 ? ' (ilk 30 gösteriliyor)' : '') : 'Sonuç yok. Daha kısa ya da başka bir kelime dene.';
+      res.slice(0, 30).forEach(function (x) {
+        var r = x.r, li = el('li'), a = el('a'); a.href = r.url;
+        var rt = el('div', 'rt'), nm = el('span');
+        if (/^\d+$/.test(r.id)) nm.appendChild(el('span', 'n tnum', r.id));
+        nm.appendChild(document.createTextNode(r.name));
+        rt.appendChild(nm);
+        if (r.ar) { var ar = el('span', 'ar', r.ar); ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar'); rt.appendChild(ar); }
+        a.appendChild(rt);
+        var sn = snippet(r, q, toks[0]);
+        if (!sn) { sn = el('p', 'sn', r.sub); }
+        a.appendChild(sn);
+        li.appendChild(a); list.appendChild(li);
+      });
+    }
+    openers.forEach(function (b) { b.addEventListener('click', function () { show(b); }); });
+    document.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (e.key === '/' && (!overlay || overlay.hidden)) { e.preventDefault(); show(openers[0]); }
+    });
+  }
+
   /* ------------------------------------------------------ klavye gezintisi */
   function initKeys() {
     var prev = $('a[data-nav="prev"]'), next = $('a[data-nav="next"]');
@@ -433,21 +555,37 @@
         r.setAttribute('data-flag', on ? '1' : '0');
       });
     }
+    var groups = $$('.toc-group', list);
+    var saved = null;
     function update() {
-      var shown = 0;
+      var shown = 0, active = !!(q || filter !== 'all');
       rows.forEach(function (r) {
         var flagged = r.getAttribute('data-flag') === '1';
         var ok = (filter === 'all' || flagged) && (!q || r.getAttribute('data-s').indexOf(q) !== -1);
         r.hidden = !ok;
         if (ok) shown++;
       });
+      if (active && !saved) saved = groups.map(function (g) { return g.open; });
+      groups.forEach(function (g, i) {
+        var any = $$('.toc-row', g).some(function (r) { return !r.hidden; });
+        g.hidden = !any;
+        if (active) g.open = any;
+        else if (saved) g.open = saved[i];
+      });
+      if (!active) saved = null;
       empty.hidden = shown !== 0;
-      count.textContent = (q || filter !== 'all') ? shown + ' isim' : '';
+      count.textContent = active ? shown + ' isim' : '';
       btnAll.classList.toggle('active', filter === 'all');
       btnMarked.classList.toggle('active', filter === 'marked');
       btnAll.setAttribute('aria-pressed', filter === 'all' ? 'true' : 'false');
       btnMarked.setAttribute('aria-pressed', filter === 'marked' ? 'true' : 'false');
     }
+    // Varsayılan: son okunan ismin grubu (yoksa ilk grup) açık
+    (function () {
+      var target = groups[0];
+      if (store.last) rows.forEach(function (r, i) { if (r.getAttribute('data-id') === store.last) target = groups[Math.floor(i / 11)] || target; });
+      if (target) target.open = true;
+    })();
     paintDots();
     input.addEventListener('input', function () { q = fold(input.value); update(); });
     btnAll.addEventListener('click', function () { filter = 'all'; update(); });
@@ -625,6 +763,7 @@
     initEntry();
     initHome();
     initSwipe();
+    initSearch();
     initKeys();
     initFihrist();
     initDefter();

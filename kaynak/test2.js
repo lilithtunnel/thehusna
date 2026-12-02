@@ -32,14 +32,39 @@ ok(await p.locator('#strip a').count()===99,'99 nokta');
 ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'ana sayfa taşma yok');
 await p.screenshot({path:'/home/claude/work/shots-home-m.png',fullPage:false});
 ok(errs.length===0,'konsol hatası yok '+errs.join('|'));
-// masaüstü: akış varsayılan, oklar isim değiştirir
+// masaüstü: kart varsayılan; oklar kart değiştirir; akışta oklar isim değiştirir
 let d=await br.newContext({viewport:{width:1100,height:900}});let q=await d.newPage();
-await q.goto(B+'/02-er-rahman/');await q.waitForTimeout(300);
-ok(await q.evaluate(()=>!document.querySelector('#levels').classList.contains('cards')),'masaüstü akış');
-await q.keyboard.press('ArrowRight');await q.waitForTimeout(500);
-ok(q.url().includes('/03-'),'ok tuşu sonraki isim');
-await q.click('.view-bar button');await q.waitForTimeout(500);
-await q.screenshot({path:'/home/claude/work/shots-entry-cards-desk.png'});
+await q.goto(B+'/02-er-rahman/');await q.waitForTimeout(500);
+ok(await q.evaluate(()=>document.querySelector('#levels').classList.contains('cards')),'masaüstü varsayılan kart');
 await q.keyboard.press('ArrowRight');await q.waitForTimeout(700);
-ok(q.url().includes('/03-')&&await q.evaluate(()=>document.querySelector('.card-dots button[aria-current]')===document.querySelectorAll('.card-dots button')[1]),'kart modunda ok kart değiştirir');
+ok(q.url().includes('/02-')&&await q.evaluate(()=>document.querySelector('.card-dots button[aria-current]')===document.querySelectorAll('.card-dots button')[1]),'kart modunda ok kart değiştirir');
+await q.screenshot({path:'/home/claude/work/shots-entry-cards-desk.png'});
+await q.click('.view-bar button');await q.waitForTimeout(300);
+await q.keyboard.press('ArrowRight');await q.waitForTimeout(500);
+ok(q.url().includes('/03-'),'akışta ok tuşu sonraki isim');
+// Yedi Kademe + Hâtime + Mukaddime kartları
+for (const [u,n] of [['/yedi-kademe/',7],['/hatime/',7],['/',6]]) {
+  await q.goto(B+u);await q.waitForTimeout(500);
+  ok(await q.locator('.swipe.on .slide').count()===n && await q.locator('.frame .card-dots button').count()===n, u+' '+n+' kart');
+}
+// Fihrist grupları
+await q.goto(B+'/fihrist/');await q.waitForTimeout(300);
+ok(await q.locator('.toc-group').count()===9,'9 grup');
+ok(await q.locator('.toc-group[open]').count()===1,'tek grup açık');
+await q.fill('#fihrist-search','rahman');await q.waitForTimeout(200);
+ok(await q.locator('.toc-group:not([hidden])').count()===1 && await q.locator('.toc-group[open]').count()===1,'arama eşleşen grubu açar');
+await q.fill('#fihrist-search','');await q.waitForTimeout(200);
+ok(await q.locator('.toc-group[open]').count()===1 && await q.locator('.toc-group:not([hidden])').count()===9,'arama temizlenince eski hâl');
+// Site içi arama
+await q.goto(B+'/');await q.waitForTimeout(300);
+await q.click('#search-open');await q.waitForTimeout(400);
+await q.fill('.search-box input','merhamet');await q.waitForTimeout(500);
+ok(await q.locator('.search-results li').count()>3,'arama sonuç veriyor');
+await q.fill('.search-box input','rahman');await q.waitForTimeout(400);
+ok((await q.textContent('.search-results li:first-child')).toUpperCase().includes('RAHMÂN'),'rahman ilk sonuç');
+await q.keyboard.press('Escape');await q.waitForTimeout(200);
+ok(await q.evaluate(()=>document.querySelector('.search-overlay').hidden),'Esc kapatır');
+await q.keyboard.press('/');await q.waitForTimeout(300);
+ok(await q.evaluate(()=>!document.querySelector('.search-overlay').hidden),'/ tuşu açar');
+await q.screenshot({path:'/home/claude/work/shots-search.png'});
 await br.close();console.log(fails?fails+' BAŞARISIZ':'hepsi tamam');})();

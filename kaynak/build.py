@@ -109,7 +109,7 @@ def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og
 <div class="wrap">
 <header class="masthead">
 <a href="/" class="ink-link brand" aria-label="The Husna — ana sayfa">THE HUSNA</a>
-<nav class="nav" aria-label="Ana gezinti">{nav}<button type="button" id="theme-toggle" class="plain-link" aria-label="Gece görünümüne geç">Gece</button></nav>
+<nav class="nav" aria-label="Ana gezinti">{nav}<button type="button" id="search-open" class="plain-link" aria-haspopup="dialog" aria-label="Sitede ara">Ara</button><button type="button" id="theme-toggle" class="plain-link" aria-label="Gece görünümüne geç">Gece</button></nav>
 </header>
 <main id="metin" tabindex="-1">
 {body}
@@ -169,7 +169,7 @@ home_body = f'''<p class="tagline">{SITE_NAME}: {TAGLINE}</p>
 <div class="kicker">{escape(strip_tags(mk['kicker']))}</div>
 <h1 class="page-title" id="mk-title">{escape(strip_tags(mk['title']))}</h1>
 <p class="lead">{escape(strip_tags(mk['lead']))}</p>
-<div class="swipe prose" id="mk-swipe">{slides}</div>
+<div class="swipe prose" data-label="Mukaddime">{slides}</div>
 </section>
 
 <section class="frame" aria-labelledby="refakat">
@@ -193,22 +193,20 @@ def first_sentence(t):
     m = re.match(r'(.+?[.!?…])(\s|$)', t)
     return (m.group(1) if m else t)[:240]
 rungs = ''
-n = len(LEVELS)
 for k, (r, lab, sub) in enumerate(LEVELS):
-    p = (k + 1) / n
     ex = first_sentence(first['levels'][k])
-    rungs += (f'<div class="rung" style="--p:{p:.2f}"><span class="dotm" aria-hidden="true"></span>'
-              f'<div class="rung-head"><span class="roman">{r}</span><h2>{escape(lab)}</h2><span class="sub">{escape(sub)}</span></div>'
+    rungs += (f'<div class="slide rung"><div class="rung-head"><span class="roman">{r}</span><h2>{escape(lab)}</h2><span class="sub">{escape(sub)}</span></div>'
               f'<p class="rung-desc">{escape(book["steps"][k]["desc"])}</p>'
               f'<p class="rung-ex"><span class="label">{escape(first["name"])} sayfasından</span>{escape(ex)} '
               f'<a class="underlined-link" href="{url_of(first)}#k{k+1}">oku →</a></p></div>\n')
-kademe_body = f'''<p class="tagline">{SITE_NAME}: {TAGLINE}</p>
-<article>
+kademe_body = f'''<article>
+<section class="frame mk" aria-labelledby="kd-title">
 <div class="kicker">Yol Haritası</div>
-<h1 class="page-title">Zâhirden Bâtına Yedi Basamak</h1>
+<h1 class="page-title" id="kd-title">Zâhirden Bâtına Yedi Basamak</h1>
 <p class="lead">{escape(strip_tags(book['rehber_intro']))}</p>
-<div class="ladder">{rungs}</div>
-<div class="ladder-end"><a href="/" class="underlined-link">← Mukaddime</a><a href="{url_of(first)}" class="underlined-link">İlk isimden başla →</a><a href="/fihrist/" class="underlined-link">Fihriste git →</a></div>
+<div class="swipe" data-label="Yedi kademe">{rungs}</div>
+</section>
+<p class="ladder-end"><a href="/" class="underlined-link">← Mukaddime</a><a href="{url_of(first)}" class="underlined-link">İlk isimden başla →</a><a href="/fihrist/" class="underlined-link">Fihrist →</a></p>
 </article>'''
 write('/yedi-kademe/index.html', page(
     title=f'Yedi Kademe — Zâhirden Bâtına Yol Haritası — {SITE_NAME}',
@@ -253,13 +251,18 @@ def entry_page(i, e):
 for i, e in enumerate(E): entry_page(i, e)
 
 # ----------------------------------------------------------------- 3) Fihrist
-rows = ''
-for e in E:
+def toc_row(e):
     s = fold(' '.join([e['num'], e['name'], e['arabic'], e['root'], e['subtitle'], e['category'], e['ebced']]))
-    rows += (f'<a href="{url_of(e)}" class="toc-row" data-id="{e["num"]}" data-s="{attr(s)}">'
-             f'<div class="toc-left"><span class="toc-num tnum"><span>{e["num"]}</span><span class="dot-slot"></span></span>'
-             f'<div style="min-width:0"><div class="toc-name">{escape(e["name"])}</div><div class="toc-sub">{escape(e["subtitle"])}</div></div></div>'
-             f'<span class="ar toc-ar" dir="rtl" lang="ar">{escape(e["arabic"])}</span></a>\n')
+    return (f'<a href="{url_of(e)}" class="toc-row" data-id="{e["num"]}" data-s="{attr(s)}" title="{attr(e["subtitle"])}">'
+            f'<span class="toc-num tnum"><span>{e["num"]}</span><span class="dot-slot"></span></span>'
+            f'<span class="toc-name">{escape(e["name"])}</span>'
+            f'<span class="ar toc-ar" dir="rtl" lang="ar">{escape(e["arabic"])}</span></a>\n')
+rows = ''
+for g in range(0, 99, 11):
+    ch = E[g:g + 11]
+    rows += (f'<details class="toc-group" data-g="{g // 11}"><summary><span class="tnum">{ch[0]["num"]}–{ch[-1]["num"]}</span>'
+             f'<span class="gn">{escape(ch[0]["name"])} … {escape(ch[-1]["name"])}</span></summary>'
+             f'<div class="toc-grid">{"".join(toc_row(x) for x in ch)}</div></details>\n')
 fihrist_body = f'''<section>
 <div class="kicker">Fihrist</div>
 <h1 class="page-title" style="margin-bottom:32px">Doksan Dokuz İsim</h1>
@@ -282,13 +285,16 @@ write('/fihrist/', page(
 # ----------------------------------------------------------------- 4) Hâtime
 ht = book['hatime']
 paras = ht['paras']
-ht_html = ''.join(f'<p>{p}</p>' for p in paras[:-1]) + f'<p class="closing">{paras[-1]}</p>'
+ps = [f'<p>{p}</p>' for p in paras[:-1]] + [f'<p class="closing">{paras[-1]}</p>']
+ht_html = ''.join('<div class="slide">' + ''.join(ps[i:i + 2]) + '</div>' for i in range(0, len(ps), 2))
 last = E[-1]
 hatime_body = f'''<article>
+<section class="frame mk" aria-labelledby="ht-title">
 <div class="kicker">{escape(strip_tags(ht['kicker']))}</div>
-<h1 class="page-title">{escape(strip_tags(ht['title']))}</h1>
+<h1 class="page-title" id="ht-title">{escape(strip_tags(ht['title']))}</h1>
 <p class="lead">{escape(strip_tags(ht['lead']))}</p>
-<div class="prose">{ht_html}</div>
+<div class="swipe prose" data-label="Hâtime">{ht_html}</div>
+</section>
 
 <section class="final reflection" data-note-key="hatime" aria-labelledby="son">
 <h2 class="section-title" id="son">{escape(re.sub(r'^✦\s*', '', ht['final_title']))}</h2>
@@ -343,6 +349,16 @@ open(os.path.join(OUT, '_headers'), 'w').write('/*.html\n  Cache-Control: public
 open(os.path.join(OUT, 'assets', 'style.css'), 'w', encoding='utf-8').write(css)
 js = open(os.path.join(SRC, 'app.js'), encoding='utf-8').read().replace('/*SLUGS*/', ','.join(slugs))
 open(os.path.join(OUT, 'assets', 'app.js'), 'w', encoding='utf-8').write(js)
+# ---- Arama dizini (yalnızca arama açılınca yüklenir)
+def plain(t): return re.sub(r'\s+', ' ', strip_tags(t)).strip()
+sidx = [['M', 'Mukaddime · Eşikten Önce', '', plain(mk['lead']), '/', ' '.join(plain(p) for p in mk['paras'])],
+        ['H', 'Hâtime · Eşikten Sonra', '', plain(ht['lead']), '/hatime/', ' '.join(plain(p) for p in ht['paras'])],
+        ['R', 'Refâkat Disiplini · Bu rehber nasıl okunmalı?', '', '', '/', plain(book['refakat']['paras'][0]) + ' ' + plain(book['refakat']['paras'][1])]]
+for e in E:
+    sidx.append([e['num'], e['name'], e['arabic'], e['subtitle'], url_of(e),
+                 ' '.join([e['category'], 'Kök: ' + e['root']] + [plain(x) for x in e['levels']] + [plain(e['reflection'])])])
+open(os.path.join(OUT, 'assets', 'search.json'), 'w', encoding='utf-8').write(json.dumps(sidx, ensure_ascii=False, separators=(',', ':')))
+
 open(os.path.join(OUT, 'assets', 'names.js'), 'w', encoding='utf-8').write('window.ESMA=' + names_js + ';\n')
 
 open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
