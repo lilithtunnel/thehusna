@@ -898,3 +898,9 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 }
 /* Kaynak notunda yazar adları: kalın değil, sekmelerdeki vurgu tonunda */
 .colophon strong { font-weight: 400; color: var(--accent); }
+/* "ÜST ETİKET · Başlık": iki parça aynı puntoda */
+.page-title.hd { font-size: clamp(17px, 5.2vw, 22px); line-height: 1.3; }
+.section-title.hd { font-size: 14px; line-height: 1.5; }
+.hd .hd-a, .hd .hd-b { font-size: inherit; }
+.page-title.hd .hd-a { letter-spacing: .08em; }
+.section-title.hd .hd-a { letter-spacing: .1em; }

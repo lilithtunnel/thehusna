@@ -215,13 +215,13 @@ home_body = f'''
 </div>
 <article>
 <section class="frame mk" aria-labelledby="mk-title">
-<h1 class="page-title" id="mk-title"><span class="hd-a">Mukaddime</span> <span class="hd-sep">·</span> <span class="hd-b">{escape(strip_tags(mk['title']))}</span></h1>
+<h1 class="page-title hd" id="mk-title"><span class="hd-a">Mukaddime</span> <span class="hd-sep">·</span> <span class="hd-b">{escape(strip_tags(mk['title']))}</span></h1>
 <p class="lead">{escape(strip_tags(mk['lead']))}</p>
 <div class="swipe prose" data-label="Mukaddime" data-next-href="{url_of(first)}" data-next-label="İlk isimden başla →">{slides}</div>
 </section>
 
 <section class="frame" aria-labelledby="refakat">
-<h2 class="section-title" id="refakat"><span class="hd-a">{escape(refakat_head.strip())}</span> <span class="hd-sep">·</span> <span class="hd-b">{escape(refakat_sub.strip())}</span></h2>
+<h2 class="section-title hd" id="refakat"><span class="hd-a">{escape(refakat_head.strip())}</span> <span class="hd-sep">·</span> <span class="hd-b">{escape(refakat_sub.strip())}</span></h2>
 <p class="ink-soft">{escape(refakat_p)}</p>
 </section>
 
@@ -390,14 +390,13 @@ ht_html = ''.join('<div class="slide">' + ''.join(ps[i:i + 2]) + '</div>' for i 
 last = E[-1]
 hatime_body = f'''<article>
 <section class="frame mk" aria-labelledby="ht-title">
-<div class="kicker">{escape(strip_tags(ht['kicker']))}</div>
-<h1 class="page-title" id="ht-title">{escape(strip_tags(ht['title']))}</h1>
+<h1 class="page-title hd" id="ht-title"><span class="hd-a">Hâtime</span> <span class="hd-sep">·</span> <span class="hd-b">{escape(strip_tags(ht['title']))}</span></h1>
 <p class="lead">{escape(strip_tags(ht['lead']))}</p>
 <div class="swipe prose" data-label="Hâtime">{ht_html}</div>
 </section>
 
 <section class="final reflection" data-note-key="hatime" aria-labelledby="son">
-<h2 class="section-title" id="son">{escape(re.sub(r'^✦\s*', '', ht['final_title']))}</h2>
+<h2 class="section-title hd" id="son"><span class="hd-a">{escape(re.sub(r'^✦\s*', '', ht['final_title']).partition('·')[0].strip())}</span> <span class="hd-sep">·</span> <span class="hd-b">{escape(re.sub(r'^✦\s*', '', ht['final_title']).partition('·')[2].strip())}</span></h2>
 <p class="question">{strip_tags(ht['final_q'])}</p>
 <label for="note" class="skip" style="position:absolute">Son tefekkür notun</label>
 <textarea id="note" class="paper-textarea" rows="2" placeholder="Kendi cevabını buraya bırakabilirsin (yalnızca bu cihazda saklanır)…"></textarea>

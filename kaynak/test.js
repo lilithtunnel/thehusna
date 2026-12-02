@@ -90,7 +90,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
 
   // 5. Hâtime
   await page.goto(BASE + '/hatime/');
-  ok((await page.textContent('h1')).trim() === 'Eşikten Sonra', 'Hâtime h1');
+  ok((await page.textContent('h1')).trim() === 'Hâtime · Eşikten Sonra', 'Hâtime h1');
   ok((await page.getAttribute('.nav > a[aria-current]', 'href')) === '/hatime/', 'Hâtime sekmesi aktif');
   await page.fill('#note', 'Hâtime notum');
   await page.waitForTimeout(600);
