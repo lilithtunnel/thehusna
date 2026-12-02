@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defter — Tefekkür Notların · Esmâü’l-Hüsnâ</title>
+<meta name="description" content="Tefekkür notların ve sonra dönmek üzere işaretlediğin sayfalar; yalnızca bu cihazda saklanır.">
+<link rel="canonical" href="https://thehusna.com/defter/">
+<meta name="theme-color" content="#FAF8F5">
+<meta name="color-scheme" content="light dark">
+<meta property="og:site_name" content="Esmâü’l-Hüsnâ">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Defter — Tefekkür Notların · Esmâü’l-Hüsnâ">
+<meta property="og:description" content="Tefekkür notların ve sonra dönmek üzere işaretlediğin sayfalar; yalnızca bu cihazda saklanır.">
+<meta property="og:url" content="https://thehusna.com/defter/">
+<meta property="og:image" content="https://thehusna.com/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Defter — Tefekkür Notların · Esmâü’l-Hüsnâ">
+<meta name="twitter:description" content="Tefekkür notların ve sonra dönmek üzere işaretlediğin sayfalar; yalnızca bu cihazda saklanır.">
+<meta name="twitter:image" content="https://thehusna.com/og/default.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){try{var s=JSON.parse(localStorage.getItem('esma_monograph_v1')||'{}');var t=s&&s.theme;if(t!=='night'&&t!=='day'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'night':'day'}document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='night'?'#141413':'#FAF8F5')}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/style.css">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#metin">İçeriğe geç</a>
+<div class="wrap">
+<header class="masthead">
+<a href="/" class="ink-link brand">Esmâü’l-Hüsnâ</a>
+<nav class="nav" aria-label="Ana gezinti"><a href="/" class="plain-link">Mukaddime</a><a href="/fihrist/" class="plain-link">Fihrist</a><a href="/hatime/" class="plain-link">Hâtime</a><a href="/defter/" class="plain-link" aria-current="page">Defter</a><button type="button" id="theme-toggle" class="plain-link" aria-label="Gece görünümüne geç">Gece</button></nav>
+</header>
+<main id="metin" tabindex="-1">
+<section>
+<div class="defter-head">
+<div><div class="kicker">Kişisel Kayıt</div><h1 class="page-title" style="margin:0">Defter</h1></div>
+<div class="defter-tools" id="defter-tools" hidden>
+<button type="button" id="export-txt" class="underlined-link" hidden>Metin olarak indir (.txt)</button>
+<button type="button" id="export-json" class="underlined-link" hidden>Yedekle (.json)</button>
+<button type="button" id="import-btn" class="underlined-link">Yedeği yükle</button>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+</div>
+</div>
+<p class="status" id="defter-status" role="status" aria-live="polite"></p>
+<div id="defter-root"><noscript><p class="hint">Defter, notları tarayıcında okuyabilmek için JavaScript ister.</p></noscript></div>
+</section>
+</main>
+<footer class="footer">Notların ve işaretlerin yalnızca bu tarayıcıda saklanır; hiçbir sunucuya gönderilmez. Tarayıcı verisini silersen kaybolur — Defter’den yedek alabilirsin.</footer>
+</div>
+<script src="/assets/names.js"></script>
+<script src="/assets/app.js" defer></script>
+</body>
+</html>
