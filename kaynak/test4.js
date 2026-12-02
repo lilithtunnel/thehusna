@@ -7,7 +7,7 @@ for(const w of [360,390,1000]){const p=await b.newPage({viewport:{width:w,height
  ok((await p.textContent('.journey h2')).includes('Seyrüsülûk'),w+' Seyrüsülûk başlığı');await p.close()}
 const p=await b.newPage({viewport:{width:390,height:800}});await p.goto(BASE+'/');await p.waitForTimeout(600);
 const snap=()=>p.evaluate(()=>({nm:document.querySelector('#today .nm').textContent,label:document.querySelector('#today .label').textContent,h:document.querySelector('#today').offsetHeight,dot:document.querySelector('.today-dot')?.getAttribute('data-id')}));
-const a=await snap();await p.waitForTimeout(9900);const c=await snap();
+const a=await snap();await p.waitForTimeout(11000);const c=await snap();
 ok(a.nm!==c.nm,'9 sn sonra isim değişti: '+a.nm+' → '+c.nm);ok(a.h===c.h,'kutu yüksekliği sabit '+a.h+'/'+c.h);ok(c.label.startsWith('İsim ·'),'etiket: '+c.label);
 ok(a.dot!==c.dot,'strip işareti isimle birlikte taşındı');
 await p.hover('#today');await p.waitForTimeout(10000);const d=await snap();ok(d.nm===c.nm,'üzerinde durunca değişmedi');

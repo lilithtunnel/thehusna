@@ -540,7 +540,7 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 .tagline { font-size: min(calc((100vw - 42px) / 19.2), 22.652px); line-height: 1.3; }
 .tagline span { white-space: nowrap; }
 /* Bugünün ismi kutusu: 9 saniyede bir değişir */
-.today { transition: opacity .4s ease; }
+.today { transition: opacity 1.1s ease-in-out; }
 .today.fade { opacity: 0; }
 .today .rot { position: absolute; top: 8px; right: 12px; font: inherit; font-size: 12px; letter-spacing: .08em; color: var(--muted); background: none; border: 0; padding: 6px 4px; cursor: pointer; }
 .today .rot:hover, .today .rot:focus-visible { color: var(--accent); }

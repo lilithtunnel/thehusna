@@ -359,16 +359,27 @@
         box.addEventListener('focusin', function () { rot.hover = true; });
         box.addEventListener('focusout', function () { rot.hover = false; });
         box.addEventListener('touchstart', function () { rot.hover = true; clearTimeout(rot.tt); rot.tt = setTimeout(function () { rot.hover = false; }, 12000); }, { passive: true });
+        var order = [], shown = 0;
+        function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+        function pick() {
+          if (!order.length) {
+            order = shuffle(seq.slice());
+            if (order[order.length - 1].id === t.id && order.length > 1) { var x = order.pop(); order.unshift(x); }
+            if (order[order.length - 1].id === t.id) order.reverse();
+          }
+          var nx = order.pop();
+          if (nx.id === t.id && order.length) { var y = order.pop(); order.push(nx); nx = y; }
+          return nx;
+        }
         setInterval(function () {
           if (rot.paused || rot.hover || document.hidden) return;
           box.classList.add('fade');
           setTimeout(function () {
-            rotIdx = (rotIdx + 1) % seq.length;
-            t = seq[rotIdx];
-            render(t, rotIdx ? 'İsim · ' + t.id + ' / 99' : (last ? 'Sıradaki isim' : 'İlk isim'));
+            t = pick(); shown++; rotIdx = shown;
+            render(t, 'İsim · ' + t.id + ' / 99');
             moveDot(t.id);
             box.classList.remove('fade');
-          }, 400);
+          }, 1100);
         }, 9000);
       }
     }
