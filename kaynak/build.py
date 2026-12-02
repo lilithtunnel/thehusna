@@ -306,18 +306,28 @@ def tas_row(e):
             f'<span class="toc-num tnum"><span>{e["num"]}</span><span class="dot-slot"></span></span>'
             f'<span class="toc-name">{escape(e["name"])}<small>{escape(shown + (" · " + sub if sub else ""))}</small></span>'
             f'<span class="ar toc-ar" dir="rtl" lang="ar">{escape(e["arabic"])}</span></a>\n')
+TDESC = {
+ 'cemal': 'Allah’ın güzelliğini, lütfunu ve yakınlığını gösteren isimler: rahmet, mağfiret, sevgi, ikram. Kalbe ünsiyet ve güven olarak açılır. Kulun payı bu isimlerin ahlâkını yaşamaktır: merhamet, affediş, incelik.',
+ 'celal': 'Allah’ın yüceliğini, azametini ve heybetini bildiren isimler: hâkimiyet, kudret, galebe, hesap. Kulda acziyet, haddini bilme ve kibrin kırılması olarak karşılık bulur.',
+ 'zat': 'Allah’ın zâtına ve zâtıyla kâim kemâl sıfatlarına işaret eden isimler: hayat, ilim, kudret, işitme, görme, ezelîlik, ebedîlik. Yaratılmışta bir benzeri olmayan hakikatleri anlatır.',
+ 'fiil': 'Allah’ın âlemdeki fiillerine bakan isimler: yaratma, şekil verme, rızıklandırma, diriltme, hükmetme. Eserlerde görünür; bu yüzden en çok kâinatta, “Kevnî Ayna” kademesinde okunur.',
+ 'tenzih': 'Allah’ı yaratılmışlara benzetmekten, her türlü noksan, değişim ve ihtiyaçtan uzak tutan isimler. Mukaddime’nin deyişiyle tenzîh, haddini bilmeyi öğretir.',
+ 'diger': 'Başlığında bu beş türden birini taşımayan iki isim: el-Muksit (adalet ve mîzân) ve er-Reşîd (hikmet ve istikamet). Kitap bunları kendi etiketleriyle anar.',
+}
 tsecs = ''
 for slug, label, key in TYPES + [('diger', 'Diğer', '')]:
     ch = [e for e in E if type_of(e) == slug]
     if not ch: continue
     tsecs += (f'<section class="tas-sec" data-t="{slug}" aria-labelledby="t-{slug}"><h2 class="section-title" id="t-{slug}">{label} <span class="tnum">· {len(ch)}</span></h2>'
+              f'<p class="tas-desc">{TDESC[slug]}</p>'
               f'<div class="toc-grid">{"".join(tas_row(x) for x in ch)}</div></section>\n')
 tasnif_body = f'''<section class="frame">
 <div class="kicker">Tasnif</div>
 <h1 class="page-title">İsim Türleri</h1>
-<p class="lead">Kitap her ismin başlığında türünü belirtir: Cemâl, Celâl, Zât, Fiil, Tenzîh. Bazı isimler iki türü birlikte taşır; burada başlıktaki ilk tür esas alınmıştır.</p>
+<p class="lead">Bir türe dokun; açıklaması ve isimleri açılır.</p>
 <div class="tas-tabs" id="tas-tabs" role="group" aria-label="İsim türleri"></div>
 <div id="tas-body">{tsecs}</div>
+<p class="tas-note">Bazı isimler iki türü birlikte taşır (örneğin Celâl ve Cemâl, Zât ve Sıfat); burada kitabın başlığındaki ilk tür esas alınmıştır.</p>
 </section>'''
 write('/tasnif/', page(
     title=f'Tasnif — İsim Türleri · {SITE_NAME}',

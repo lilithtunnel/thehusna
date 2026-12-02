@@ -555,8 +555,10 @@
       b.appendChild(el('span', 'c tnum', n ? n.textContent.replace('·', '').trim() : ''));
       tabs.appendChild(b); return b;
     });
+    var first = true;
     function pick(i) {
       secs.forEach(function (s, k) { s.hidden = k !== i; });
+      if (!first) pulse(secs[i]); first = false;
       btns.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
       try { history.replaceState(null, '', '#' + secs[i].getAttribute('data-t')); } catch (e) {}
     }

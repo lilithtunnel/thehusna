@@ -431,3 +431,8 @@ body { font-size: 17px; line-height: 1.618; }
 .ladder-end { margin-top: var(--sp2); gap: var(--sp1) var(--sp3); }
 
 .card-nav > button.bridge { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+.tas-desc { font-style: italic; color: var(--ink-soft); font-size: 16px; line-height: var(--phi); margin: var(--sp1) 0 var(--sp2); }
+.tas-note { font-size: 13px; font-style: italic; color: var(--muted); margin-top: var(--sp3); line-height: 1.5; }
+.tas-sec.pulse { animation: shift-dim .75s ease-out; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .tas-sec.pulse { animation: none; } }
