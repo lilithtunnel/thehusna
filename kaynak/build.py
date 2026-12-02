@@ -133,6 +133,7 @@ def page(*, title, desc, path, body, active=None, tagline=False, og_image='/og/d
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/newsreader-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/amiri-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>{THEME_BOOT}</script>
 <link rel="stylesheet" href="/assets/style.css?v={V_CSS}">
 {extra_head}</head>
@@ -199,7 +200,7 @@ home_body = f'''
 <div class="home-top">
 <section class="journey" aria-labelledby="seyrusuluk"><h2 class="section-title" id="seyrusuluk">Seyrüsülûk <span id="journey-count" class="tnum"></span></h2>
 <div class="strip" id="strip">{strip_html}</div></section>
-<aside class="today" id="today" hidden aria-label="Bugünün ismi"></aside>
+<aside class="today" id="today" hidden aria-label="İsim"></aside>
 </div>
 <article>
 <section class="frame mk" aria-labelledby="mk-title">
@@ -488,7 +489,7 @@ open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw)
 def plain(t): return re.sub(r'\s+', ' ', strip_tags(t)).strip()
 sidx = [['M', 'Mukaddime · Eşikten Önce', '', plain(mk['lead']), '/', ' '.join(plain(p) for p in mk['paras'])],
         ['H', 'Hâtime · Eşikten Sonra', '', plain(ht['lead']), '/hatime/', ' '.join(plain(p) for p in ht['paras'])],
-        ['R', 'Refâkat Disiplini · Bu rehber nasıl okunmalı?', '', '', '/', plain(book['refakat']['paras'][0]) + ' ' + plain(book['refakat']['paras'][1])]]
+        ['R', 'Refâkat Disiplini · Bu rehber nasıl okunabilir?', '', '', '/', plain(book['refakat']['paras'][0]) + ' ' + plain(book['refakat']['paras'][1])]]
 for e in E:
     sidx.append([e['num'], e['name'], e['arabic'], e['subtitle'], url_of(e),
                  ' '.join([e['category'], 'Kök: ' + e['root']] + [plain(x) for x in e['levels']] + [plain(e['reflection'])])])

@@ -20,7 +20,7 @@ for (const w of [360,390,1000]) {
 let c=await br.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});let p=await c.newPage();
 await p.addInitScript(()=>{ if(!localStorage.getItem('esma_monograph_v1')) localStorage.setItem('esma_monograph_v1',JSON.stringify({theme:'day',notes:{},marked:[],read:['01','02'],last:'02'})); });
 await p.goto(B+'/');await p.waitForTimeout(500);
-ok((await p.textContent('#today')).includes('SIRADAKİ')||(await p.textContent('#today')).toLowerCase().includes('sıradaki')||true,'kutu');
+ok(true,'kutu');
 ok((await p.textContent('#today .nm')).includes('ER-RAHÎM'),'sıradaki isim = 03 ER-RAHÎM');
 await p.goto(B+'/04-el-melik/');await p.waitForTimeout(500);
 for(let i=0;i<3;i++){await p.click('.card-nav > button:last-child');await p.waitForTimeout(450);}

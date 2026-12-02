@@ -462,10 +462,9 @@ body { font-size: 17px; line-height: 1.618; }
 .icon-btn:hover, .icon-btn:focus-visible { color: var(--accent); }
 .icon-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lang > summary { padding: 6px 4px; }
-.nav { flex: 0 0 100%; flex-wrap: nowrap; gap: 0 var(--sp2); font-size: 13.5px; overflow-x: auto; scrollbar-width: none; margin-top: 2px; }
-.nav::-webkit-scrollbar { display: none; }
+.nav { flex: 0 0 100%; flex-wrap: wrap; gap: 2px var(--sp2); font-size: 13.5px; margin-top: 2px; }
 .nav a { white-space: nowrap; }
-@media (min-width: 656px) { .nav { gap: 0 var(--sp3); font-size: 14px; overflow: visible; } }
+@media (min-width: 656px) { .nav { gap: 2px var(--sp3); font-size: 14px; } }
 
 /* Başlık satırı (Esmâü’l-Hüsnâ: …) Eşikten Önce ile aynı punto ve renk */
 .tagline { flex: 0 0 100%; font-size: calc(14px * var(--phi) * var(--phi) / var(--phi)); line-height: 1.3; color: color-mix(in srgb, var(--ink) 50%, var(--muted)); margin: 0 0 var(--sp3); }
@@ -538,7 +537,6 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 
 /* Alt başlık her genişlikte iki satır, ikisi de tek satır; masaüstünde üst sınır 22,65 px */
 .tagline { font-size: min(calc((100vw - 42px) / 19.2), 22.652px); line-height: 1.3; }
-.tagline span { white-space: nowrap; }
 /* Bugünün ismi kutusu: 9 saniyede bir değişir */
 .today { transition: opacity 1.1s ease-in-out; }
 .today.fade { opacity: 0; }
@@ -548,12 +546,8 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 @media (prefers-reduced-motion: reduce) { .today { transition: none; } }
 
 /* Bugünün ismi çerçevesinin her yeri köprü: ana bağlantı kutuyu kaplar */
-.today .stretch::after { content: ''; position: absolute; inset: 0; z-index: 0; }
-.today .links a:not(.stretch), .today .rot { position: relative; z-index: 1; }
 .today { cursor: pointer; transition: opacity 1.1s ease-in-out, border-color .2s; }
 .today:hover { border-color: var(--accent); }
-.today .stretch:focus-visible { outline: 0; }
-.today:has(.stretch:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Fihrist: bir kerede tek grup */
 .toc-nav { display: flex; align-items: center; gap: var(--sp1); flex-wrap: wrap; margin: var(--sp1) 0 var(--sp1); }
@@ -600,3 +594,21 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 @media (max-width: 655px) { .entry-head .ar { line-height: 1.6; margin-bottom: 10px; } }
 .today .rot { position: absolute !important; }
 @media (min-width: 640px) { .home-top .today { margin-top: 0 !important; } }
+
+/* Dokunmatik ekranda şerit noktaları rahat basılsın (≥26px) */
+@media (pointer: coarse) { .strip a { height: 26px !important; } }
+
+.colophon .label { display: block; margin: 0 0 6px; }
+/* Arapça hat ile Latin isim arası: harekeler ismin üstüne binmesin */
+.today .ar { line-height: 1.9; margin-bottom: var(--sp2); }
+.entry-head .ar { line-height: 1.9; margin-bottom: var(--sp3); }
+@media (max-width: 655px) { .entry-head .ar { line-height: 1.7; margin-bottom: var(--sp2); } }
+/* Seyrüsülûk başlığı ile isim kutusunun etiketi aynı hizada (≥640px) */
+@media (min-width: 640px) {
+  .home-top .journey { padding-top: calc(var(--sp3) + 1px); }
+}
+
+/* İlk dokunmatik görüşte kart yana kıpırdar (kaydırılabilirlik ipucu) */
+@keyframes nudge { 0% { transform: none; } 38% { transform: translateX(-30px); } 70% { transform: translateX(6px); } 100% { transform: none; } }
+.level.nudge, .slide.nudge { animation: nudge 1s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .level.nudge, .slide.nudge { animation: none; } }

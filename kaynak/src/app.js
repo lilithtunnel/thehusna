@@ -23,11 +23,12 @@
           last: typeof p.last === 'string' ? p.last : null,
           view: p.view === 'cards' || p.view === 'flow' ? p.view : null,
           dates: p.dates && typeof p.dates === 'object' && !Array.isArray(p.dates) ? p.dates : {},
-          pos: p.pos && typeof p.pos === 'object' && !Array.isArray(p.pos) ? p.pos : {}
+          pos: p.pos && typeof p.pos === 'object' && !Array.isArray(p.pos) ? p.pos : {},
+          nudged: p.nudged === true
         };
       }
     } catch (e) {}
-    return { theme: null, notes: {}, marked: [], read: [], last: null, view: null, dates: {}, pos: {} };
+    return { theme: null, notes: {}, marked: [], read: [], last: null, view: null, dates: {}, pos: {}, nudged: false };
   }
   var store = load();
 
@@ -167,6 +168,19 @@
   function savePos(key, i, lastIdx) {
     mutate(function (s) { if (i > 0 && i < lastIdx) s.pos[key] = i; else delete s.pos[key]; });
   }
+  /* Dokunmatik ekranda ilk kez kart görünce kart bir an yana kıpırdar: kaydırılabildiği sözsüz anlaşılır */
+  function nudgeOnce(node) {
+    if (!node || store.nudged) return;
+    var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!coarse || reduce) return;
+    setTimeout(function () {
+      if (store.nudged) return;
+      mutate(function (st) { st.nudged = true; });
+      node.classList.add('nudge');
+      node.addEventListener('animationend', function h() { node.classList.remove('nudge'); node.removeEventListener('animationend', h); });
+    }, 1200);
+  }
   function maxH(nodes) { return Math.max.apply(null, nodes.map(function (n) { return n.offsetHeight; })); }
 
   /* ---------------------------------------- okundu / kaldığın yer / kartlar */
@@ -253,6 +267,7 @@
       paint(); fit(); go(cur, true);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); go(cur, true); });
       vb.textContent = 'Akış görünümü';
+      nudgeOnce(cards[cur]);
     }
     function cardKeys(e) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -289,6 +304,32 @@
       mutate(function (s) { s.view = toCards ? 'cards' : 'flow'; });
       if (toCards) { if (io) io.disconnect(); enable(); } else { disable(); flowWatch(); }
     });
+    // Mobilde doğrudan kaydırma: kartların sonunda sola → sonraki isim, başında sağa → önceki isim;
+    // akış görünümünde sayfanın herhangi bir yerinde yatay kaydırma isimler arasında geçirir.
+    (function () {
+      var pa = $('a[data-nav="prev"]'), na = $('a[data-nav="next"]');
+      if (!pa && !na) return;
+      var tx = null, ty = 0, startCur = 0, inCards = false, bad = false;
+      document.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1) { tx = null; return; }
+        var t = e.touches[0], tg = e.target;
+        bad = !!(tg.closest && tg.closest('textarea, input, select, .search-overlay, .toc-nav, .strip, [contenteditable]'));
+        tx = t.clientX; ty = t.clientY; startCur = cur; inCards = isCards() && !!(tg.closest && tg.closest('#levels, .card-nav'));
+      }, { passive: true });
+      document.addEventListener('touchend', function (e) {
+        if (tx == null || bad) { tx = null; return; }
+        var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+        if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
+        if (window.getSelection && window.getSelection().toString()) return;
+        var a = null;
+        if (isCards()) {
+          if (!inCards) return;
+          if (dx < 0 && startCur === cards.length - 1 && cur === startCur) a = na;
+          else if (dx > 0 && startCur === 0 && cur === 0) a = pa;
+        } else a = dx < 0 ? na : pa;
+        if (a) location.href = a.getAttribute('href');
+      }, { passive: true });
+    })();
     window.addEventListener('hashchange', function () {
       var h = hashCard();
       if (h != null && isCards()) go(h);
@@ -304,7 +345,7 @@
     var readAll = store.read.filter(function (k) { return /^(0[1-9]|[1-9][0-9])$/.test(k); });
     var lastId = store.last, last = null, lastIdx = -1;
     ESMA.forEach(function (e, i) { if (e.id === lastId) { last = e; lastIdx = i; } });
-    // Sıradaki isim: son baktığından sonraki, henüz okunmamış ilk isim
+    // Kutudaki ilk isim: son baktığından sonraki, henüz okunmamış ilk isim
     var t = null, k;
     for (k = 1; k <= n; k++) {
       var cand = ESMA[(lastIdx + k + n) % n];
@@ -314,13 +355,14 @@
     var seq = [], rotIdx = 0;
     function render(cur, label) {
       box.textContent = '';
+      box.setAttribute('aria-label', label);
       box.appendChild(el('span', 'label', label));
       var ar = el('div', 'ar', cur.ar); ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar');
       box.appendChild(ar);
       box.appendChild(el('div', 'nm', cur.name));
       box.appendChild(el('p', 'sb', cur.sub));
       var links = el('div', 'links');
-      var a1 = el('a', 'underlined-link', last || label !== 'İlk isim' ? 'Bu ismi oku →' : 'İlk ismi oku →'); a1.href = '/' + cur.slug + '/'; a1.className += ' stretch'; links.appendChild(a1);
+      var a1 = el('a', 'underlined-link', (!last && rotIdx === 0) ? 'İlk ismi oku →' : 'Bu ismi oku →'); a1.href = '/' + cur.slug + '/'; links.appendChild(a1);
       if (last && last.id !== cur.id) {
         var a2 = el('a', 'underlined-link', 'Son baktığın: ' + last.id + ' ' + last.name + ' →'); a2.href = '/' + last.slug + '/'; links.appendChild(a2);
       }
@@ -332,6 +374,19 @@
         box.appendChild(pb);
       }
     }
+    // Çerçevenin her yeri köprü; ama metin seçilirken ya da bağlantı/düğmeye basılırken gitmez
+    var clickT = null;
+    box.addEventListener('click', function (ev) {
+      if (ev.target.closest('a, button')) return;
+      clearTimeout(clickT);
+      if (ev.detail > 1) return; // çift/üçlü tıklama = metni seçmek
+      clickT = setTimeout(function () {
+        var sel = window.getSelection && window.getSelection().toString();
+        if (sel) return;
+        var main = $('.links a', box);
+        if (main) location.href = main.getAttribute('href');
+      }, 260);
+    });
     var rot = { paused: false, hover: false, can: !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) };
     function moveDot(id) {
       $$('a', strip).forEach(function (a) { a.classList.toggle('today-dot', a.getAttribute('data-id') === id); });
@@ -341,13 +396,13 @@
       var start = ESMA.indexOf(t), pool = [];
       for (k = 0; k < n; k++) { var c2 = ESMA[(start + k) % n]; if (c2 && (readAll.indexOf(c2.id) === -1 || c2.id === t.id)) pool.push(c2); }
       seq = pool.length > 1 ? pool : ESMA.slice(start).concat(ESMA.slice(0, start));
-      render(t, last ? 'Sıradaki isim' : 'İlk isim');
+      render(t, 'İsim · ' + t.id + ' / 99');
       box.hidden = false;
       // Kutu yüksekliği sabit kalsın: en uzun isme göre ölç
       function fitBox() {
         var keep = t, h = 0; box.style.minHeight = '';
         seq.forEach(function (cur) { render(cur, 'İsim'); h = Math.max(h, box.offsetHeight); });
-        render(keep, rotIdx ? 'İsim · ' + keep.id + ' / 99' : (last ? 'Sıradaki isim' : 'İlk isim'));
+        render(keep, 'İsim · ' + keep.id + ' / 99');
         box.style.minHeight = h + 'px';
       }
       if (seq.length > 1 && rot.can) {
@@ -402,7 +457,7 @@
       ESMA.forEach(function (e) { if (e.id === id) nm = e.name; });
       tip.textContent = id + ' · ' + nm;
       var st = reads.indexOf(id) !== -1 ? 'okundu' : '';
-      if (t && id === t.id) st = st ? st + ' · sıradaki' : 'sıradaki';
+      if (t && id === t.id) st = st ? st + ' · kutuda' : 'kutuda';
       if (st) tip.appendChild(el('small', null, st));
       tip.classList.add('on');
       var r = a.getBoundingClientRect(), w = tip.offsetWidth;
@@ -489,6 +544,7 @@
     if (sp > 0 && sp < slides.length) cur = sp;
     paint(); fit();
     if (cur > 0) sw.scrollTo({ left: slides[cur].offsetLeft - sw.offsetLeft, behavior: 'auto' });
+    if (cur === 0) nudgeOnce(slides[0]);
   }
 
 
