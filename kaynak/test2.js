@@ -53,6 +53,14 @@ for(let i=0;i<5;i++){await q.click('.frame .card-nav > button:last-child');await
 ok((await q.textContent('.frame .card-nav > button:last-child')).includes('1. isme geç'),'son kartta köprü düğmesi');
 await q.click('.frame .card-nav > button:last-child');await q.waitForTimeout(500);
 ok(q.url().includes('/01-allah/'),'köprü 1. isme götürür');
+// Dil menüsü + hreflang + Refâkat bağı
+await q.goto(B+'/');await q.waitForTimeout(300);
+ok(await q.locator('html[lang="tr"][dir="ltr"] link[rel="alternate"][hreflang="x-default"]').count()===1,'hreflang x-default');
+await q.click('#lang-menu summary');await q.waitForTimeout(150);
+ok(await q.locator('.lang-list li').count()===3 && await q.locator('.lang-list .soon').count()===2,'dil menüsü: 1 aktif, 2 yakında');
+await q.keyboard.press('Escape');await q.waitForTimeout(100);
+ok(await q.evaluate(()=>!document.querySelector('#lang-menu').open),'Esc dil menüsünü kapatır');
+ok(await q.locator('a[href="#refakat"]').count()===1 && await q.locator('#refakat').count()===1,'Refâkat bağı ve hedefi');
 // Fihrist grupları
 await q.goto(B+'/fihrist/');await q.waitForTimeout(300);
 ok(await q.locator('.toc-group').count()===11,'11 grup');

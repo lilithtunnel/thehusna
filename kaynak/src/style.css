@@ -436,3 +436,17 @@ body { font-size: 17px; line-height: 1.618; }
 .tas-note { font-size: 13px; font-style: italic; color: var(--muted); margin-top: var(--sp3); line-height: 1.5; }
 .tas-sec.pulse { animation: shift-dim .75s ease-out; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { .tas-sec.pulse { animation: none; } }
+
+/* ---- Dil seçici (çok dillilik için ayrılmış yer) ---- */
+.lang { position: relative; display: inline-block; }
+.lang > summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 13px; letter-spacing: .14em; padding: 0 2px; border-bottom: 1px solid transparent; }
+.lang > summary::-webkit-details-marker { display: none; }
+.lang > summary::after { content: ' ▾'; font-size: 10px; letter-spacing: 0; }
+.lang > summary:hover, .lang[open] > summary { color: var(--accent); }
+.lang-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 150px; margin: 0; padding: 6px 0; list-style: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.14); }
+.lang-list li a, .lang-list li .soon { display: block; padding: 6px 14px; font-size: 15px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.lang-list li a[aria-current] { color: var(--accent); }
+.lang-list li .soon { color: var(--muted); cursor: default; }
+.lang-list li .soon small { font-size: 11px; font-style: italic; margin-left: 6px; }
+#refakat { scroll-margin-top: 16px; }
+@media print { .lang { display: none !important; } }

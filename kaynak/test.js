@@ -17,9 +17,9 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   // 1. Ana sayfa mukaddime ile açılıyor
   await page.goto(BASE + '/');
   ok((await page.textContent('h1')).trim() === 'Eşikten Önce', 'ana sayfa h1 = Eşikten Önce');
-  const navTxt = await page.$$eval('.nav a, .nav button', els => els.map(e => e.textContent.trim()));
+  const navTxt = await page.$$eval('.nav > a, .nav > button', els => els.map(e => e.textContent.trim()));
   ok(JSON.stringify(navTxt) === JSON.stringify(['Mukaddime', 'Yedi Kademe', 'Fihrist', 'Tasnif', 'Hâtime', 'Defter', 'Ara', 'Gece']), 'nav: ' + navTxt.join(' | '));
-  ok((await page.getAttribute('.nav a[aria-current]', 'href')) === '/', 'Mukaddime aktif');
+  ok((await page.getAttribute('.nav > a[aria-current]', 'href')) === '/', 'Mukaddime aktif');
   await page.evaluate(() => document.fonts.ready);
   ok(await page.evaluate(() => document.fonts.check('18px Newsreader')), 'Newsreader yüklendi');
   await page.screenshot({ path: '/tmp/shot-home-day.png', fullPage: false });
@@ -90,7 +90,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   // 5. Hâtime
   await page.goto(BASE + '/hatime/');
   ok((await page.textContent('h1')).trim() === 'Eşikten Sonra', 'Hâtime h1');
-  ok((await page.getAttribute('.nav a[aria-current]', 'href')) === '/hatime/', 'Hâtime sekmesi aktif');
+  ok((await page.getAttribute('.nav > a[aria-current]', 'href')) === '/hatime/', 'Hâtime sekmesi aktif');
   await page.fill('#note', 'Hâtime notum');
   await page.waitForTimeout(600);
 

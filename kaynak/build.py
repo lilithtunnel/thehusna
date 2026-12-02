@@ -57,8 +57,24 @@ assert len(set(slugs)) == 99, 'slug çakışması'
 def url_of(e): return f"/{e['slug']}/"
 
 # ------------------------------------------------------------ ortak şablon
-NAV = [('/', 'Mukaddime', 'home'), ('/yedi-kademe/', 'Yedi Kademe', 'kademe'), ('/fihrist/', 'Fihrist', 'fihrist'), ('/tasnif/', 'Tasnif', 'tasnif'),
-       ('/hatime/', 'Hâtime', 'hatime'), ('/defter/', 'Defter', 'defter')]
+# ---- Çok dillilik iskeleti ------------------------------------------------
+# Türkçe kökte durur; yeni diller /en/, /ar/ … altında aynı yapıyla yayınlanır.
+LANG = 'tr'
+LANGS = [  # (kod, kendi adı, kısa etiket, yönü, yayında mı)
+    ('tr', 'Türkçe', 'TR', 'ltr', True),
+    ('en', 'English', 'EN', 'ltr', False),
+    ('ar', 'العربية', 'AR', 'rtl', False),
+]
+UI = {'tr': {
+    'og_locale': 'tr_TR', 'skip': 'İçeriğe geç', 'brand_aria': 'The Husna — ana sayfa', 'nav_aria': 'Ana gezinti',
+    'nav': {'home': 'Mukaddime', 'kademe': 'Yedi Kademe', 'fihrist': 'Fihrist', 'tasnif': 'Tasnif', 'hatime': 'Hâtime', 'defter': 'Defter'},
+    'search': 'Ara', 'search_aria': 'Sitede ara', 'night': 'Gece', 'night_aria': 'Gece görünümüne geç',
+    'lang_aria': 'Dil seçimi', 'lang_soon': 'yakında',
+    'footer': 'Notların ve işaretlerin yalnızca bu tarayıcıda saklanır; hiçbir sunucuya gönderilmez. Tarayıcı verisini silersen kaybolur — Defter’den yedek alabilirsin.',
+}}
+T = UI[LANG]
+LANG_DIR = next(l[3] for l in LANGS if l[0] == LANG)
+NAV = [('/', 'home'), ('/yedi-kademe/', 'kademe'), ('/fihrist/', 'fihrist'), ('/tasnif/', 'tasnif'), ('/hatime/', 'hatime'), ('/defter/', 'defter')]
 
 THEME_BOOT = ("(function(){try{var s=JSON.parse(localStorage.getItem('esma_monograph_v1')||'{}');"
               "var t=s&&s.theme;if(t!=='night'&&t!=='day'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'night':'day'}"
@@ -69,23 +85,31 @@ def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og
          prev=None, next_=None, extra_head='', scripts=''):
     canon = SITE + path
     nav = ''.join(
-        f'<a href="{href}" class="plain-link"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>'
-        for href, label, key in NAV)
+        f'<a href="{href}" class="plain-link"' + (' aria-current="page"' if key == active else '') + f'>{T["nav"][key]}</a>'
+        for href, key in NAV)
+    lang_items = ''.join(
+        (f'<li><a href="{path}" hreflang="{c}" lang="{c}" aria-current="true">{name}</a></li>' if c == LANG else
+         f'<li><span class="soon" lang="{c}" aria-disabled="true">{name} <small>{T["lang_soon"]}</small></span></li>')
+        for c, name, _lab, _d, _live in LANGS)
+    lang_menu = (f'<details class="lang" id="lang-menu"><summary aria-label="{T["lang_aria"]}">{LANG.upper()}</summary>'
+                 f'<ul class="lang-list">{lang_items}</ul></details>')
+    alternates = ''.join(f'<link rel="alternate" hreflang="{c}" href="{SITE}{path}">\n' for c, _n, _l, _d, live in LANGS if live)
+    alternates += f'<link rel="alternate" hreflang="x-default" href="{SITE}{path}">\n'
     links = ''
     if prev: links += f'<link rel="prev" href="{SITE}{prev}">\n'
     if next_: links += f'<link rel="next" href="{SITE}{next_}">\n'
     return f'''<!DOCTYPE html>
-<html lang="tr" data-theme="day">
+<html lang="{LANG}" dir="{LANG_DIR}" data-theme="day">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{attr(desc)}">
 <link rel="canonical" href="{canon}">
-{links}<meta name="theme-color" content="#F1EBDF">
+{alternates}{links}<meta name="theme-color" content="#F1EBDF">
 <meta name="color-scheme" content="light dark">
 <meta property="og:site_name" content="{SITE_NAME}">
-<meta property="og:locale" content="tr_TR">
+<meta property="og:locale" content="{T["og_locale"]}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{attr(title)}">
 <meta property="og:description" content="{attr(desc)}">
@@ -105,16 +129,16 @@ def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og
 <link rel="stylesheet" href="/assets/style.css?v={V_CSS}">
 {extra_head}</head>
 <body>
-<a class="skip" href="#metin">İçeriğe geç</a>
+<a class="skip" href="#metin">{T["skip"]}</a>
 <div class="wrap">
 <header class="masthead">
-<a href="/" class="ink-link brand" aria-label="The Husna — ana sayfa">THE HUSNA</a>
-<nav class="nav" aria-label="Ana gezinti">{nav}<button type="button" id="search-open" class="plain-link" aria-haspopup="dialog" aria-label="Sitede ara">Ara</button><button type="button" id="theme-toggle" class="plain-link" aria-label="Gece görünümüne geç">Gece</button></nav>
+<a href="/" class="ink-link brand" aria-label="{T["brand_aria"]}">THE HUSNA</a>
+<nav class="nav" aria-label="{T["nav_aria"]}">{nav}<button type="button" id="search-open" class="plain-link" aria-haspopup="dialog" aria-label="{T["search_aria"]}">{T["search"]}</button><button type="button" id="theme-toggle" class="plain-link" aria-label="{T["night_aria"]}">{T["night"]}</button>{lang_menu}</nav>
 </header>
 <main id="metin" tabindex="-1">
 {body}
 </main>
-<footer class="footer">Notların ve işaretlerin yalnızca bu tarayıcıda saklanır; hiçbir sunucuya gönderilmez. Tarayıcı verisini silersen kaybolur — Defter’den yedek alabilirsin.</footer>
+<footer class="footer">{T["footer"]}</footer>
 </div>
 {scripts}<script src="/assets/app.js?v={V_JS}" defer></script>
 </body>
@@ -143,6 +167,7 @@ def pager(prev, nxt, mid=('/fihrist/', 'Fihrist')):
 mk = book['mukaddime']
 def mk_para(p):
     # “Üç kelime…” paragrafında üç terimi vurgula
+    p = p.replace('aşağıdaki kısa okuma düzenine', '<a href="#refakat" class="underlined-link">aşağıdaki kısa okuma düzenine</a>')
     if p.startswith('Üç kelime'):
         for w in ('Tecellî', 'Tahalluk', 'Tenzîh'):
             p = p.replace(w, f'<em>{w}</em>', 1)

@@ -814,6 +814,11 @@
     initSwipe();
     initSearch();
     initTasnif();
+    var lm = $('#lang-menu');
+    if (lm) {
+      document.addEventListener('click', function (e) { if (lm.open && !lm.contains(e.target)) lm.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lm.open) { lm.open = false; $('summary', lm).focus(); } });
+    }
     initKeys();
     initFihrist();
     initDefter();
