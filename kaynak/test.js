@@ -81,8 +81,9 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(vis.length === 1 && vis[0] === 'ER-RAHMÂN', 'İşaretliler: ' + vis.join(', '));
   ok((await page.$$('.toc-row .dot')).length === 1, 'noktalı satır sayısı 1 (sadece 02)');
   await page.click('#filter-all');
-  const scrollY0 = await page.evaluate(() => { window.scrollTo(0, 600); return window.scrollY; });
   await page.fill('#fihrist-search', 'a');
+  const scrollY0 = await page.evaluate(() => { window.scrollTo(0, 600); return window.scrollY; });
+  await page.fill('#fihrist-search', 'al');
   ok((await page.evaluate(() => window.scrollY)) > 100, 'arama sayfayı başa atmıyor');
   await page.fill('#fihrist-search', '');
   await page.screenshot({ path: '/tmp/shot-fihrist-day.png' });

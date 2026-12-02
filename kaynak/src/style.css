@@ -554,3 +554,33 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 .today:hover { border-color: var(--accent); }
 .today .stretch:focus-visible { outline: 0; }
 .today:has(.stretch:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Fihrist: bir kerede tek grup */
+.toc-nav { display: flex; align-items: center; gap: var(--sp1); flex-wrap: wrap; margin: var(--sp1) 0 var(--sp1); }
+.toc-nav[hidden] { display: none; }
+.tn-btn { font: inherit; font-size: 24px; line-height: 1; background: none; border: 1px solid var(--rule); border-radius: 50%; width: 38px; height: 38px; color: var(--accent); cursor: pointer; padding: 0 0 3px; }
+.tn-btn:hover { border-color: var(--accent); }
+.tn-label { flex: 1; min-width: 0; display: flex; gap: 14px; align-items: baseline; justify-content: center; text-align: center; }
+.tn-label .tnum { color: var(--accent); font-size: 14px; flex: none; }
+.tn-label .gn { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tn-dots { flex: 0 0 100%; display: flex; justify-content: center; gap: 4px; }
+.tn-dot { background: none; border: 0; padding: 8px 5px; cursor: pointer; position: relative; }
+.tn-dot::after { content: ''; display: block; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--accent); }
+.tn-dot.on::after { background: var(--accent); }
+.toc.paged .toc-group:not(.cur) { display: none; }
+.toc.paged .toc-group > summary { display: none; }
+.toc.paged { border-top: 0; }
+.toc.paged .toc-group { border-bottom: 0; }
+
+/* Fihrist telefonda ilk ekrana sığsın */
+@media (max-width: 655px) {
+  .fihrist .kicker { display: none; }
+  .fihrist .page-title { margin-bottom: 8px !important; }
+  .fihrist .toc-controls { gap: 6px; margin-bottom: 4px; }
+  .fihrist .paper-input { padding-top: 6px; padding-bottom: 6px; }
+  .fihrist .toc-nav { margin: 4px 0; flex-wrap: nowrap; }
+  .fihrist .tn-dots { display: none; }
+  .fihrist .tn-btn { width: 34px; height: 34px; }
+  .fihrist .toc-row { padding: 4px 0; }
+  .fihrist .toc-row .ar { font-size: 22px; line-height: 1.2; }
+}

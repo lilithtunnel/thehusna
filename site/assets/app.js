@@ -704,7 +704,37 @@
       });
     }
     var groups = $$('.toc-group', list);
-    var saved = null;
+    var saved = null, gi = 0;
+    // Grup gezgini: bir kerede tek grup, sayfa uzamaz
+    var bar = el('div', 'toc-nav');
+    var bp = el('button', 'tn-btn', '‹'); bp.type = 'button'; bp.setAttribute('aria-label', 'Önceki grup');
+    var bn = el('button', 'tn-btn', '›'); bn.type = 'button'; bn.setAttribute('aria-label', 'Sonraki grup');
+    var bl = el('div', 'tn-label'); bl.setAttribute('aria-live', 'polite');
+    var bd = el('div', 'tn-dots');
+    groups.forEach(function (g, i) {
+      var d = el('button', 'tn-dot'); d.type = 'button'; d.setAttribute('aria-label', $('.tnum', g).textContent + '. grup');
+      d.addEventListener('click', function () { showGroup(i); }); bd.appendChild(d);
+    });
+    bar.appendChild(bp); bar.appendChild(bl); bar.appendChild(bn); bar.appendChild(bd);
+    list.parentNode.insertBefore(bar, list);
+    function showGroup(i) {
+      gi = (i + groups.length) % groups.length;
+      groups.forEach(function (g, j) { g.open = j === gi; g.classList.toggle('cur', j === gi); });
+      var sm = $('summary', groups[gi]);
+      bl.textContent = '';
+      bl.appendChild(el('span', 'tnum', $('.tnum', groups[gi]).textContent));
+      bl.appendChild(el('span', 'gn', $('.gn', groups[gi]).textContent));
+      $$('.tn-dot', bd).forEach(function (d, j) { d.classList.toggle('on', j === gi); d.setAttribute('aria-current', j === gi ? 'true' : 'false'); });
+    }
+    bp.addEventListener('click', function () { showGroup(gi - 1); });
+    bn.addEventListener('click', function () { showGroup(gi + 1); });
+    var sx = null;
+    list.addEventListener('touchstart', function (e) { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    list.addEventListener('touchend', function (e) {
+      if (sx == null || !list.classList.contains('paged')) return;
+      var dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 60) showGroup(gi + (dx < 0 ? 1 : -1));
+    }, { passive: true });
     function update() {
       var shown = 0, active = !!(q || filter !== 'all');
       rows.forEach(function (r) {
@@ -721,6 +751,8 @@
         else if (saved) g.open = saved[i];
       });
       if (!active) saved = null;
+      list.classList.toggle('paged', !active); bar.hidden = active;
+      if (!active) showGroup(gi);
       empty.hidden = shown !== 0;
       count.textContent = active ? shown + ' isim' : '';
       btnAll.classList.toggle('active', filter === 'all');
@@ -732,7 +764,7 @@
     (function () {
       var target = groups[0];
       if (store.last) rows.forEach(function (r, i) { if (r.getAttribute('data-id') === store.last) target = groups[Math.floor(i / 9)] || target; });
-      if (target) target.open = true;
+      gi = Math.max(0, groups.indexOf(target));
     })();
     paintDots();
     input.addEventListener('input', function () { q = fold(input.value); update(); });

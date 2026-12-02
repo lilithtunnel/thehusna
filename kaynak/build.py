@@ -301,9 +301,9 @@ for g in range(0, 99, 9):
     rows += (f'<details class="toc-group" data-g="{g // 9}"><summary><span class="tnum">{ch[0]["num"]}–{ch[-1]["num"]}</span>'
              f'<span class="gn">{escape(ch[0]["name"])} … {escape(ch[-1]["name"])}</span></summary>'
              f'<div class="toc-grid">{"".join(toc_row(x) for x in ch)}</div></details>\n')
-fihrist_body = f'''<section>
+fihrist_body = f'''<section class="fihrist">
 <div class="kicker">Fihrist</div>
-<h1 class="page-title" style="margin-bottom:32px">Doksan Dokuz İsim</h1>
+<h1 class="page-title" style="margin-bottom:14px">Doksan Dokuz İsim</h1>
 <div class="toc-controls">
 <div class="search"><label for="fihrist-search" class="skip" style="position:absolute">İsim veya kök ara</label>
 <input type="search" id="fihrist-search" class="paper-input" placeholder="İsim, kök veya anlam ara… (örn. rahman, r-h-m)" autocomplete="off"></div>
