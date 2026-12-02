@@ -922,3 +922,7 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 #ht-title { margin-bottom: var(--sp2); }
 #ht-title .hd-a, #son .hd-a { font-size: inherit; letter-spacing: inherit; }
 #ht-title .hd-b, #son .hd-b { font-size: inherit; letter-spacing: .02em; color: var(--ink); text-transform: none; }
+/* Yedi Kademe başlığı: iki parça da "Yol Haritası" puntosunda ve renginde */
+#kd-title { font-size: 14px; letter-spacing: .1em; line-height: 18px; color: var(--muted); font-weight: 400; margin-bottom: var(--sp2); }
+#kd-title .hd-a { font-size: inherit; letter-spacing: inherit; text-transform: uppercase; }
+#kd-title .hd-b { font-size: inherit; letter-spacing: .02em; color: var(--muted); text-transform: none; }

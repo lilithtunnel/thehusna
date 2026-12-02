@@ -252,8 +252,7 @@ for k, (r, lab, sub) in enumerate(LEVELS):
               f'<a class="underlined-link" href="{url_of(en)}#k{k+1}">oku →</a></p></div>\n')
 kademe_body = f'''<article>
 <section class="frame mk" aria-labelledby="kd-title">
-<div class="kicker">Yol Haritası</div>
-<h1 class="page-title" id="kd-title">Zâhirden Bâtına Yedi Basamak</h1>
+<h1 class="page-title hd" id="kd-title"><span class="hd-a">Yol Haritası</span> <span class="hd-sep">·</span> <span class="hd-b">Zâhirden Bâtına Yedi Basamak</span></h1>
 <p class="lead">{escape(strip_tags(book['rehber_intro']))}</p>
 <div class="swipe" data-label="Yedi kademe">{rungs}</div>
 </section>
