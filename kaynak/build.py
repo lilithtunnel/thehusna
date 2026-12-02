@@ -235,12 +235,14 @@ def first_sentence(t):
     m = re.match(r'(.+?[.!?…])(\s|$)', t)
     return (m.group(1) if m else t)[:240]
 rungs = ''
+RUNG_NAMES = [1, 11, 22, 33, 44, 55, 66]   # her kademenin örnek verildiği isim (sıra numarası)
 for k, (r, lab, sub) in enumerate(LEVELS):
-    ex = first_sentence(first['levels'][k])
+    en = E[RUNG_NAMES[k] - 1]
+    ex = first_sentence(en['levels'][k])
     rungs += (f'<div class="slide rung"><div class="rung-head"><span class="roman">{r}</span><h2>{escape(lab)}</h2><span class="sub">{escape(sub)}</span></div>'
               f'<p class="rung-desc">{escape(book["steps"][k]["desc"])}</p>'
-              f'<p class="rung-ex"><span class="label">{escape(first["name"])} sayfasından</span>{escape(ex)} '
-              f'<a class="underlined-link" href="{url_of(first)}#k{k+1}">oku →</a></p></div>\n')
+              f'<p class="rung-ex"><span class="label">{en["num"]} {escape(en["name"])} sayfasından</span>{escape(ex)} '
+              f'<a class="underlined-link" href="{url_of(en)}#k{k+1}">oku →</a></p></div>\n')
 kademe_body = f'''<article>
 <section class="frame mk" aria-labelledby="kd-title">
 <div class="kicker">Yol Haritası</div>
