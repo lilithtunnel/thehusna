@@ -63,9 +63,10 @@ LANG = 'tr'
 LANGS = [  # (kod, kendi adı, kısa etiket, yönü, yayında mı)
     ('tr', 'Türkçe', 'TR', 'ltr', True),
     ('en', 'English', 'EN', 'ltr', False),
-    ('ar', 'العربية', 'AR', 'rtl', False),
     ('az', 'Azərbaycanca', 'AZ', 'ltr', False),
     ('ku', 'Kurdî', 'KU', 'ltr', False),
+    ('fa', 'فارسی', 'FA', 'rtl', False),
+    ('ar', 'العربية', 'AR', 'rtl', False),
 ]
 UI = {'tr': {
     'og_locale': 'tr_TR', 'skip': 'İçeriğe geç', 'brand_aria': 'The Husna — ana sayfa', 'nav_aria': 'Ana gezinti',
@@ -88,6 +89,7 @@ THEME_BOOT = ("(function(){try{var s=JSON.parse(localStorage.getItem('esma_monog
 def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og_type='website',
          prev=None, next_=None, extra_head='', scripts=''):
     canon = SITE + path
+    title = 'THE HUSNA — ' + title.replace(' — ', ': ', 1)
     nav = ''.join(
         f'<a href="{href}" class="plain-link"' + (' aria-current="page"' if key == active else '') + f'>{T["nav"][key]}</a>'
         for href, key in NAV)
@@ -140,6 +142,7 @@ def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og
 <header class="masthead">
 <a href="/" class="ink-link brand" aria-label="{T["brand_aria"]}">THE HUSNA</a>
 <div class="mast-tools"><button type="button" id="search-open" class="icon-btn" aria-haspopup="dialog" aria-label="{T["search_aria"]}" title="{T["search"]} ( / )">{ICON_SEARCH}<span class="lbl">{T["search"]}</span></button><button type="button" id="theme-toggle" class="icon-btn" aria-label="{T["night_aria"]}" title="{T["night"]}">{ICON_THEME}<span class="lbl">{T["night"]}</span></button>{lang_menu}</div>
+<p class="tagline"><span>{SITE_NAME}: {TAGLINE.split(' Yedi ')[0]}</span> <span>Yedi {TAGLINE.split(' Yedi ',1)[1]}</span></p>
 <nav class="nav" aria-label="{T["nav_aria"]}">{nav}</nav>
 </header>
 <main id="metin" tabindex="-1">
@@ -192,7 +195,7 @@ steps_html = ''.join(
 first = E[0]
 strip_html = ''.join(f'<a href="{url_of(e)}" data-id="{e["num"]}" aria-label="{e["num"]} {escape(e["name"])}"><i></i></a>' for e in E)
 slides = ''.join('<div class="slide">' + ''.join(f'<p>{mk_para(p)}</p>' for p in mk['paras'][i:i + 2]) + '</div>' for i in range(0, len(mk['paras']), 2))
-home_body = f'''<p class="tagline"><span>{SITE_NAME}: {TAGLINE.split(' Yedi ')[0]}</span> <span>Yedi {TAGLINE.split(' Yedi ',1)[1]}</span></p>
+home_body = f'''
 <div class="home-top">
 <section class="journey" aria-labelledby="yolculuk"><h2 class="section-title" id="yolculuk">Yolculuk <span id="journey-count" class="tnum"></span></h2>
 <div class="strip" id="strip">{strip_html}</div></section>
@@ -356,7 +359,6 @@ for slug, label, key in TYPES + [('diger', 'Diğer', '')]:
 tasnif_body = f'''<section class="frame">
 <div class="kicker">Tasnif</div>
 <h1 class="page-title">İsim Türleri</h1>
-<p class="lead">Bir türe dokun; açıklaması ve isimleri açılır.</p>
 <div class="tas-tabs" id="tas-tabs" role="group" aria-label="İsim türleri"></div>
 <div id="tas-body">{tsecs}</div>
 <p class="tas-note">Bazı isimler iki türü birlikte taşır (örneğin Celâl ve Cemâl, Zât ve Sıfat); burada kitabın başlığındaki ilk tür esas alınmıştır.</p>
