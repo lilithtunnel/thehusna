@@ -616,45 +616,89 @@
       overlay.hidden = true; document.body.style.overflow = '';
       if (last && last.focus) last.focus();
     }
-    function snippet(r, q, firstTok) {
-      var src = r.text, fm = foldMap(src), at = fm.f.indexOf(firstTok);
-      if (at === -1) return null;
-      var s = fm.map[at], e = fm.map[Math.min(fm.map.length - 1, at + firstTok.length - 1)] + 1;
-      var from = Math.max(0, s - 70), to = Math.min(src.length, e + 110);
-      var p = el('p', 'sn');
-      p.appendChild(document.createTextNode((from > 0 ? '… ' : '') + src.slice(from, s)));
-      p.appendChild(el('mark', null, src.slice(s, e)));
-      p.appendChild(document.createTextNode(src.slice(e, to) + (to < src.length ? ' …' : '')));
+    // Eşleşen aralıkları (katlanmış metinde) özgün metne eşleyip vurgulu özet üretir
+    function snippet(r, q, toks, at, span) {
+      var src = r.text, fm = foldMap(src);
+      if (at < 0) return null;
+      var fs = Math.max(0, at - 70), fe = Math.min(fm.f.length, at + span + 110);
+      var iv = [];
+      if (toks.length > 1 && fm.f.substr(at, q.length) === q) iv.push([at, at + q.length]);
+      else toks.forEach(function (t) {
+        var i = fm.f.indexOf(t, fs);
+        while (i !== -1 && i < fe) { iv.push([i, i + t.length]); i = fm.f.indexOf(t, i + t.length); }
+      });
+      iv.sort(function (x, y) { return x[0] - y[0]; });
+      var merged = [];
+      iv.forEach(function (x) { var l = merged[merged.length - 1]; if (l && x[0] <= l[1] + 1) l[1] = Math.max(l[1], x[1]); else merged.push([x[0], x[1]]); });
+      var o = function (i) { return fm.map[Math.min(fm.map.length - 1, i)]; };
+      var from = Math.max(0, o(fs)), to = Math.min(src.length, o(Math.max(fs, fe - 1)) + 1);
+      var p = el('p', 'sn'), pos = from;
+      p.appendChild(document.createTextNode(from > 0 ? '… ' : ''));
+      merged.forEach(function (m) {
+        var ms = o(m[0]), me = o(m[1] - 1) + 1;
+        if (ms < pos || ms >= to) return;
+        p.appendChild(document.createTextNode(src.slice(pos, ms)));
+        p.appendChild(el('mark', null, src.slice(ms, Math.min(me, to))));
+        pos = Math.min(me, to);
+      });
+      p.appendChild(document.createTextNode(src.slice(pos, to) + (to < src.length ? ' …' : '')));
       return p;
+    }
+    // Tüm kelimelerin birbirine W karakter yakınlıkta geçtiği ilk yer (-1: yok)
+    function near(ft, toks, W) {
+      var i = ft.indexOf(toks[0]), guard = 0;
+      while (i !== -1 && guard++ < 400) {
+        var lo = Math.max(0, i - W), hi = i + toks[0].length + W, ok = true, k, seg = ft.slice(lo, hi);
+        for (k = 1; k < toks.length; k++) if (seg.indexOf(toks[k]) === -1) { ok = false; break; }
+        if (ok) return i;
+        i = ft.indexOf(toks[0], i + 1);
+      }
+      return -1;
     }
     function run() {
       list.textContent = ''; sel = -1;
       if (!data) return;
-      var q = foldMap(input.value).f.trim();
-      if (q.length < 2) { meta.textContent = 'En az iki harf yaz. Aksanlar ve “â, î, û” fark etmez.'; return; }
-      var toks = q.split(' ');
-      var res = [];
+      var raw = input.value, exact = /["“”]/.test(raw);
+      var q = foldMap(raw.replace(/["“”]/g, ' ')).f.trim();
+      if (q.length < 2) { meta.textContent = 'En az iki harf yaz. İki kelime yazarsan birlikte geçtikleri yerler öne çıkar; aksanlar fark etmez.'; return; }
+      var toks = q.split(' ').filter(Boolean), multi = toks.length > 1;
+      var res = [], counts = [0, 0, 0, 0];
       data.forEach(function (r) {
-        var inName = 0, inText = 0, ok = true;
+        var inName = 0, ok = true, tier = 1, at = -1, span = q.length;
         toks.forEach(function (t) {
           var a = r.fn.indexOf(t) !== -1, b = r.ft.indexOf(t) !== -1;
-          if (!a && !b) ok = false; else { if (a) inName++; if (b) inText++; }
+          if (!a && !b) ok = false; else if (a) inName++;
         });
         if (!ok) return;
-        var score = inName * 100 + (r.fn.indexOf(q) === 0 ? 50 : 0) + Math.min(40, r.ft.split(toks[0]).length - 1);
-        res.push({ r: r, s: score });
+        if (multi) {
+          var ph = r.ft.indexOf(q), phn = r.fn.indexOf(q);
+          if (ph !== -1 || phn !== -1) { tier = 3; at = ph; }
+          else {
+            var nr = near(r.ft, toks, 70);
+            if (nr !== -1) { tier = 2; at = nr; span = 70 + toks[0].length; }
+            else if (exact) return;
+            else { at = r.ft.indexOf(toks[0]); }
+          }
+        } else at = r.ft.indexOf(toks[0]);
+        var score = tier * 1000 + inName * 100 + (r.fn.indexOf(q) === 0 ? 50 : 0) + Math.min(40, r.ft.split(toks[0]).length - 1);
+        counts[tier]++;
+        res.push({ r: r, s: score, tier: tier, at: at, span: span });
       });
       res.sort(function (x, y) { return y.s - x.s; });
-      meta.textContent = res.length ? res.length + ' sonuç' + (res.length > 30 ? ' (ilk 30 gösteriliyor)' : '') : 'Sonuç yok. Daha kısa ya da başka bir kelime dene.';
+      var msg = res.length ? res.length + ' sonuç' + (res.length > 30 ? ' (ilk 30 gösteriliyor)' : '') : 'Sonuç yok. Daha kısa ya da başka bir kelime dene.';
+      if (multi && res.length && (counts[3] || counts[2])) msg += ' · ' + counts[3] + ' yerde bitişik, ' + counts[2] + ' yerde yakın geçiyor';
+      meta.textContent = msg;
+      var TAG = { 3: 'bitişik', 2: 'yakın', 1: 'aynı sayfada' };
       res.slice(0, 30).forEach(function (x) {
         var r = x.r, li = el('li'), a = el('a'); a.href = r.url;
         var rt = el('div', 'rt'), nm = el('span');
         if (/^\d+$/.test(r.id)) nm.appendChild(el('span', 'n tnum', r.id));
         nm.appendChild(document.createTextNode(r.name));
+        if (multi) nm.appendChild(el('span', 'tag', TAG[x.tier]));
         rt.appendChild(nm);
         if (r.ar) { var ar = el('span', 'ar', r.ar); ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar'); rt.appendChild(ar); }
         a.appendChild(rt);
-        var sn = snippet(r, q, toks[0]);
+        var sn = snippet(r, q, toks, x.at, x.span);
         if (!sn) { sn = el('p', 'sn', r.sub); }
         a.appendChild(sn);
         li.appendChild(a); list.appendChild(li);
@@ -795,7 +839,8 @@
       var shown = 0, active = !!(q || filter !== 'all');
       rows.forEach(function (r) {
         var flagged = r.getAttribute('data-flag') === '1';
-        var ok = (filter === 'all' || flagged) && (!q || r.getAttribute('data-s').indexOf(q) !== -1);
+        var ds = r.getAttribute('data-s');
+        var ok = (filter === 'all' || flagged) && (!q || q.split(' ').every(function (t) { return !t || ds.indexOf(t) !== -1; }));
         r.hidden = !ok;
         if (ok) shown++;
       });

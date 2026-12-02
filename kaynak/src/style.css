@@ -616,3 +616,5 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 /* Ana sayfa tanıtım cümlesi */
 .tagline.lede { font-size: 16px; line-height: 1.6; font-style: normal; max-width: 36em; margin: var(--sp1) 0 0; }
 @media (min-width: 656px) { .tagline.lede { font-size: 17px; } }
+
+.search-results .tag { margin-left: 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-style: normal; }
