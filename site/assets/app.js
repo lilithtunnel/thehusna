@@ -18,11 +18,14 @@
         return {
           theme: p.theme === 'night' || p.theme === 'day' ? p.theme : null,
           notes: p.notes && typeof p.notes === 'object' && !Array.isArray(p.notes) ? p.notes : {},
-          marked: Array.isArray(p.marked) ? p.marked : []
+          marked: Array.isArray(p.marked) ? p.marked : [],
+          read: Array.isArray(p.read) ? p.read : [],
+          last: typeof p.last === 'string' ? p.last : null,
+          view: p.view === 'cards' || p.view === 'flow' ? p.view : null
         };
       }
     } catch (e) {}
-    return { theme: null, notes: {}, marked: [] };
+    return { theme: null, notes: {}, marked: [], read: [], last: null, view: null };
   }
   var store = load();
 
@@ -147,6 +150,168 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) flushNote(); });
   }
 
+
+  /* ---------------------------------------- okundu / kaldığın yer / kartlar */
+  function markRead(id) {
+    if (store.read.indexOf(id) !== -1) return;
+    mutate(function (s) { if (s.read.indexOf(id) === -1) s.read.push(id); });
+  }
+
+  function initEntry() {
+    var art = $('article[data-id]');
+    var lv = $('#levels');
+    if (!art || !lv) return;
+    var id = art.getAttribute('data-id');
+    mutate(function (s) { s.last = id; });
+
+    var cards = $$('.level', lv);
+    var bar = el('div', 'view-bar');
+    var vb = el('button', 'plain-link'); vb.type = 'button';
+    bar.appendChild(vb);
+    var head = $('.entry-head', art);
+    head.parentNode.insertBefore(bar, head.nextSibling);
+    var nav = null, cur = 0, ro = null, io = null;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function isCards() { return lv.classList.contains('cards'); }
+    function fit() { if (isCards() && cards[cur]) lv.style.height = cards[cur].offsetHeight + 'px'; }
+    function seen(i) { return !!(nav && nav.dots[i] && nav.dots[i].classList.contains('seen')); }
+    function paint() {
+      if (!nav) return;
+      nav.dots.forEach(function (d, i) {
+        if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+        if (i <= cur) d.classList.add('seen');
+      });
+      nav.prev.disabled = cur === 0;
+      nav.next.textContent = cur === cards.length - 1 ? 'Tefekkür ↓' : 'Sonraki →';
+      cards.forEach(function (c, i) { c.setAttribute('aria-hidden', i === cur ? 'false' : 'true'); if ('inert' in c) c.inert = i !== cur; });
+    }
+    function go(i, instant) {
+      i = Math.max(0, Math.min(cards.length - 1, i));
+      cur = i; paint(); fit();
+      lv.scrollTo({ left: cards[i].offsetLeft - lv.offsetLeft, behavior: instant || reduce ? 'auto' : 'smooth' });
+      if (i === cards.length - 1) markRead(id);
+    }
+    function onScroll() {
+      var w = lv.clientWidth || 1;
+      var i = Math.round(lv.scrollLeft / w);
+      if (i !== cur && i >= 0 && i < cards.length) { cur = i; paint(); fit(); if (i === cards.length - 1) markRead(id); }
+    }
+    function hashCard() {
+      var m = /^#k([1-7])$/.exec(location.hash || '');
+      return m ? parseInt(m[1], 10) - 1 : null;
+    }
+    function enable() {
+      lv.classList.add('cards');
+      lv.setAttribute('role', 'region'); lv.setAttribute('aria-roledescription', 'kaydırılabilir kartlar');
+      lv.setAttribute('aria-label', 'Yedi kademe');
+      nav = { dots: [] };
+      var wrap = el('div', 'card-nav');
+      nav.prev = el('button', null, '← Önceki'); nav.prev.type = 'button';
+      nav.next = el('button', null, 'Sonraki →'); nav.next.type = 'button';
+      var dots = el('div', 'card-dots');
+      cards.forEach(function (c, i) {
+        var d = el('button'); d.type = 'button';
+        d.setAttribute('aria-label', (i + 1) + '. kademe: ' + $('h2', c).textContent.replace(/\s+/g, ' '));
+        d.addEventListener('click', function () { go(i); });
+        dots.appendChild(d); nav.dots.push(d);
+      });
+      wrap.appendChild(nav.prev); wrap.appendChild(dots); wrap.appendChild(nav.next);
+      lv.parentNode.insertBefore(wrap, lv.nextSibling);
+      nav.wrap = wrap;
+      nav.prev.addEventListener('click', function () { go(cur - 1); });
+      nav.next.addEventListener('click', function () {
+        if (cur === cards.length - 1) { var r = $('.reflection'); if (r) r.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
+        else go(cur + 1);
+      });
+      lv.addEventListener('scroll', function () { clearTimeout(enable.t); enable.t = setTimeout(onScroll, 60); });
+      document.addEventListener('keydown', cardKeys);
+      window.addEventListener('resize', onResize);
+      var h = hashCard();
+      cur = h == null ? 0 : h;
+      paint(); fit(); go(cur, true);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); go(cur, true); });
+      vb.textContent = 'Akış görünümü';
+    }
+    function cardKeys(e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+      if (e.key === 'ArrowLeft') go(cur - 1);
+      else if (e.key === 'ArrowRight') go(cur + 1);
+    }
+    function onResize() { go(cur, true); }
+    function disable() {
+      lv.classList.remove('cards');
+      ['role', 'aria-roledescription', 'aria-label'].forEach(function (n) { lv.removeAttribute(n); });
+      lv.style.height = '';
+      cards.forEach(function (c) { c.removeAttribute('aria-hidden'); if ('inert' in c) c.inert = false; });
+      if (nav && nav.wrap && nav.wrap.parentNode) nav.wrap.parentNode.removeChild(nav.wrap);
+      nav = null;
+      document.removeEventListener('keydown', cardKeys);
+      window.removeEventListener('resize', onResize);
+      vb.textContent = 'Kart görünümü';
+    }
+    function flowWatch() {
+      var r = $('.reflection');
+      if (!r || !('IntersectionObserver' in window)) return;
+      io = new IntersectionObserver(function (en) {
+        if (en.some(function (x) { return x.isIntersecting; })) { markRead(id); io.disconnect(); }
+      }, { threshold: 0.2 });
+      io.observe(r);
+    }
+
+    var pref = store.view || ((window.matchMedia && window.matchMedia('(max-width: 720px)').matches) ? 'cards' : 'flow');
+    if (pref === 'cards') enable(); else { vb.textContent = 'Kart görünümü'; flowWatch(); }
+    vb.addEventListener('click', function () {
+      var toCards = !isCards();
+      mutate(function (s) { s.view = toCards ? 'cards' : 'flow'; });
+      if (toCards) { if (io) io.disconnect(); enable(); } else { disable(); flowWatch(); }
+    });
+    window.addEventListener('hashchange', function () {
+      var h = hashCard();
+      if (h != null && isCards()) go(h);
+    });
+  }
+
+  /* ------------------------------------------- Mukaddime: bugün + yolculuk */
+  function initHome() {
+    var box = $('#today'), strip = $('#strip');
+    if (!box || !strip) return;
+    var ESMA = window.ESMA || [];
+    var day = Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 86400000);
+    var base = Math.floor(Date.UTC(2026, 11, 2) / 86400000);
+    var n = ESMA.length || 99;
+    var t = ESMA[(((day - base) % n) + n) % n];
+    var lastId = store.last;
+    var last = null;
+    ESMA.forEach(function (e) { if (e.id === lastId) last = e; });
+    if (t) {
+      box.textContent = '';
+      box.appendChild(el('span', 'label', 'Bugünün ismi'));
+      var ar = el('div', 'ar', t.ar); ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar');
+      box.appendChild(ar);
+      box.appendChild(el('div', 'nm', t.name));
+      box.appendChild(el('p', 'sb', t.sub));
+      var links = el('div', 'links');
+      var a1 = el('a', 'underlined-link', 'Bugün bunu oku →'); a1.href = '/' + t.slug + '/'; links.appendChild(a1);
+      if (last && last.id !== t.id) {
+        var a2 = el('a', 'underlined-link', 'Devam et: ' + last.id + ' ' + last.name + ' →'); a2.href = '/' + last.slug + '/'; links.appendChild(a2);
+      }
+      box.appendChild(links);
+      box.hidden = false;
+    }
+    var reads = store.read.filter(function (k) { return /^(0[1-9]|[1-9][0-9])$/.test(k); });
+    $$('a', strip).forEach(function (a) {
+      var id = a.getAttribute('data-id');
+      if (reads.indexOf(id) !== -1) a.classList.add('read');
+      if (t && id === t.id) a.classList.add('today-dot');
+      if (id === lastId) a.classList.add('last-dot');
+    });
+    var c = $('#journey-count');
+    if (c) c.textContent = '· ' + reads.length + ' / 99';
+  }
+
   /* ------------------------------------------------------ klavye gezintisi */
   function initKeys() {
     var prev = $('a[data-nav="prev"]'), next = $('a[data-nav="next"]');
@@ -155,6 +320,8 @@
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       var t = e.target, tag = t && t.tagName;
       if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      var lv = $('#levels');
+      if (lv && lv.classList.contains('cards')) return; // kart görünümünde oklar kartları gezdirir
       if (e.key === 'ArrowLeft' && prev) location.href = prev.href;
       else if (e.key === 'ArrowRight' && next) location.href = next.href;
     });
@@ -320,7 +487,7 @@
 
     $('#export-json').addEventListener('click', function () {
       store = load();
-      var data = { kaynak: 'thehusna.com', surum: 1, tarih: new Date().toISOString(), notes: store.notes, marked: store.marked };
+      var data = { kaynak: 'thehusna.com', surum: 1, tarih: new Date().toISOString(), notes: store.notes, marked: store.marked, read: store.read };
       download('esmaul-husna-yedek.json', 'application/json', JSON.stringify(data, null, 2));
       say('Yedek indirildi. Başka bir cihaza taşımak için “Yedeği yükle”yi kullanabilirsin.');
     });
@@ -344,12 +511,14 @@
         Object.keys(notes || {}).forEach(function (k) {
           if (validId(k) && typeof notes[k] === 'string' && notes[k].trim()) { cleanNotes[k] = notes[k]; nN++; }
         });
+        var cleanRead = (data && Array.isArray(data.read) ? data.read : []).filter(function (k) { return typeof k === 'string' && /^(0[1-9]|[1-9][0-9])$/.test(k); });
         var cleanMarks = (marks || []).filter(function (k) { return typeof k === 'string' && /^(0[1-9]|[1-9][0-9])$/.test(k); });
         var msg = 'Yedekte ' + nN + ' not ve ' + cleanMarks.length + ' işaret var.\n\nMevcut defterinle birleştirilsin mi? Aynı isimde not varsa yedektekiyle değiştirilir.';
         if (!window.confirm(msg)) { say('İçe aktarma iptal edildi.'); return; }
         var ok = mutate(function (s) {
           Object.keys(cleanNotes).forEach(function (k) { s.notes[k] = cleanNotes[k]; });
           cleanMarks.forEach(function (k) { if (s.marked.indexOf(k) === -1) s.marked.push(k); });
+          cleanRead.forEach(function (k) { if (s.read.indexOf(k) === -1) s.read.push(k); });
         });
         say(ok ? 'Yedek içe aktarıldı.' : 'Kaydedilemedi — bu tarayıcıda depolama kapalı.');
         render();
@@ -368,6 +537,8 @@
     redirectOldHash();
     window.addEventListener('hashchange', redirectOldHash);
     initReflection();
+    initEntry();
+    initHome();
     initKeys();
     initFihrist();
     initDefter();
