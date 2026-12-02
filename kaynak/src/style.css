@@ -904,3 +904,21 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 .hd .hd-a, .hd .hd-b { font-size: inherit; }
 .page-title.hd .hd-a { letter-spacing: .08em; }
 .section-title.hd .hd-a { letter-spacing: .1em; }
+/* Ana sayfa alt başlıkları: Refâkat başlığıyla aynı punto, aralık ve renk */
+.frame.mk .page-title.hd,
+#refakat,
+.home-top .journey .section-title,
+.home-top .today .label,
+.colophon .label {
+  font-size: 14px; letter-spacing: .1em; line-height: 18px; text-transform: uppercase; color: var(--muted); font-weight: 400;
+}
+.frame.mk .page-title.hd { margin-bottom: var(--sp2); }
+.home-top .journey .section-title, .home-top .today .label { margin: 0 0 var(--sp2); }
+.colophon .label { margin: 0 0 var(--sp1); }
+.frame.mk .page-title.hd .hd-a, #refakat .hd-a { font-size: inherit; letter-spacing: inherit; }
+.frame.mk .page-title.hd .hd-b, #refakat .hd-b { font-size: inherit; letter-spacing: .02em; color: var(--ink); text-transform: none; }
+/* Hâtime başlıkları da aynı punto ve renkte */
+#ht-title, #son { font-size: 14px; letter-spacing: .1em; line-height: 18px; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+#ht-title { margin-bottom: var(--sp2); }
+#ht-title .hd-a, #son .hd-a { font-size: inherit; letter-spacing: inherit; }
+#ht-title .hd-b, #son .hd-b { font-size: inherit; letter-spacing: .02em; color: var(--ink); text-transform: none; }

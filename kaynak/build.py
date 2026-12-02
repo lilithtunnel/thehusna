@@ -14,7 +14,7 @@ SITE_NAME = 'Esmâü’l-Hüsnâ'
 TAGLINE = 'Zâhirden Bâtına Yedi Kademeli Tefekkür ve Seyrüsülûk Rehberi'
 INTRO = ('THE HUSNA, Allah’ın 99 ismini Tirmizî’nin rivayet ettiği tertiple bir araya getiren; '
          'Esmâü’l-Hüsnâ’yı zâhirden bâtına yedi kademede tefekkür etme niyetiyle hazırlanmış bir seyrüsülûk rehberidir. '
-         'Tamamen ücretsizdir. Defter özelliğiyle yalnızca senin erişebileceğin notlar alabilir, cihazına indirip çevrimdışı kullanabilirsin.')
+         'Tamamen ücretsizdir. Defter özelliğiyle yalnızca şahsen erişebileceğin notlar alabilir, cihazına indirip çevrimdışı kullanabilirsin.')
 
 book = json.load(open(BOOK, encoding='utf-8'))
 E = book['entries']
