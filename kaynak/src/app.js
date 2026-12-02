@@ -304,29 +304,32 @@
       mutate(function (s) { s.view = toCards ? 'cards' : 'flow'; });
       if (toCards) { if (io) io.disconnect(); enable(); } else { disable(); flowWatch(); }
     });
-    // Mobilde doğrudan kaydırma: kartların sonunda sola → sonraki isim, başında sağa → önceki isim;
-    // akış görünümünde sayfanın herhangi bir yerinde yatay kaydırma isimler arasında geçirir.
+    // Mobilde doğrudan kaydırma (isimler arası):
+    //  · üst bölgede (başlık, Arapça hat, Önceki·Fihrist·Sonraki) sola kaydırma → önceki, sağa → sonraki isim
+    //  · kartların sonunda sola kaydırma → sonraki, başında sağa → önceki isim
+    //  · akış görünümünde sayfanın her yerinde yatay kaydırma (sola → önceki, sağa → sonraki)
     (function () {
       var pa = $('a[data-nav="prev"]'), na = $('a[data-nav="next"]');
       if (!pa && !na) return;
-      var tx = null, ty = 0, startCur = 0, inCards = false, bad = false;
+      var tx = null, ty = 0, startCur = 0, zone = '', bad = false;
       document.addEventListener('touchstart', function (e) {
         if (e.touches.length !== 1) { tx = null; return; }
-        var t = e.touches[0], tg = e.target;
-        bad = !!(tg.closest && tg.closest('textarea, input, select, .search-overlay, .toc-nav, .strip, [contenteditable]'));
-        tx = t.clientX; ty = t.clientY; startCur = cur; inCards = isCards() && !!(tg.closest && tg.closest('#levels, .card-nav'));
+        var t = e.touches[0], tg = e.target, c = function (q) { return !!(tg.closest && tg.closest(q)); };
+        bad = c('textarea, input, select, .search-overlay, .toc-nav, .strip, [contenteditable]');
+        tx = t.clientX; ty = t.clientY; startCur = cur;
+        zone = c('.entry-head, .entry-meta, .pager-top') ? 'head' : (isCards() && c('#levels, .card-nav') ? 'cards' : '');
       }, { passive: true });
       document.addEventListener('touchend', function (e) {
         if (tx == null || bad) { tx = null; return; }
         var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
-        if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
+        if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
         if (window.getSelection && window.getSelection().toString()) return;
         var a = null;
-        if (isCards()) {
-          if (!inCards) return;
+        if (zone === 'head' || !isCards()) a = dx < 0 ? pa : na;
+        else if (zone === 'cards') {
           if (dx < 0 && startCur === cards.length - 1 && cur === startCur) a = na;
           else if (dx > 0 && startCur === 0 && cur === 0) a = pa;
-        } else a = dx < 0 ? na : pa;
+        }
         if (a) location.href = a.getAttribute('href');
       }, { passive: true });
     })();
@@ -364,7 +367,7 @@
       var links = el('div', 'links');
       var a1 = el('a', 'underlined-link', (!last && rotIdx === 0) ? 'İlk ismi oku →' : 'Bu ismi oku →'); a1.href = '/' + cur.slug + '/'; links.appendChild(a1);
       if (last && last.id !== cur.id) {
-        var a2 = el('a', 'underlined-link', 'Son baktığın: ' + last.id + ' ' + last.name + ' →'); a2.href = '/' + last.slug + '/'; links.appendChild(a2);
+        var a2 = el('a', 'underlined-link', '← Son baktığın: ' + last.id + ' ' + last.name); a2.href = '/' + last.slug + '/'; links.appendChild(a2);
       }
       box.appendChild(links);
       if (seq.length > 1 && rot.can) {

@@ -12,9 +12,9 @@ SITE = 'https://thehusna.com'
 TODAY = '2026-12-02'
 SITE_NAME = 'Esmâü’l-Hüsnâ'
 TAGLINE = 'Zâhirden Bâtına Yedi Kademeli Tefekkür ve Seyrüsülûk Rehberi'
-INTRO = ('THE HUSNA, Allah’ın doksan dokuz ismini Tirmizî’nin rivayet ettiği tertiple bir araya getiren; '
+INTRO = ('THE HUSNA, Allah’ın 99 ismini Tirmizî’nin rivayet ettiği tertiple bir araya getiren; '
          'Esmâü’l-Hüsnâ’yı zâhirden bâtına yedi kademede tefekkür etme niyetiyle hazırlanmış bir seyrüsülûk rehberidir. '
-         'Tamamen ücretsizdir. Cihazına indirip çevrimdışı kullanabilir, defter özelliğiyle yalnızca senin erişebileceğin notlar alabilirsin.')
+         'Tamamen ücretsizdir. Defter özelliğiyle yalnızca senin erişebileceğin notlar alabilir, cihazına indirip çevrimdışı kullanabilirsin.')
 
 book = json.load(open(BOOK, encoding='utf-8'))
 E = book['entries']
