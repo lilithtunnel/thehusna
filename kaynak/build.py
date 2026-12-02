@@ -26,7 +26,7 @@ LEVELS = [
     ('IV', 'Ahlâk ve Hayat', 'Tahalluk'),
     ('V', 'Kalp ve Nefis', 'Enfüs'),
     ('VI', 'İrfânî Makam', 'Seyrüsülûk'),
-    ('VII', 'En Bâtın', 'Hakikat Sırrı'),
+    ('VII', 'Bâtınî Çerçeve', 'Hakikat Sırrı'),
 ]
 
 # ----------------------------------------------------------------- yardımcılar
@@ -260,7 +260,7 @@ kademe_body = f'''<article>
 </article>'''
 write('/yedi-kademe/index.html', page(
     title='Yedi Kademe: Zâhirden Bâtına Yol Haritası — THE HUSNA',
-    desc='Her ismin yedi kademesi: lügat, nass, kâinat, ahlâk, kalp, irfân ve en bâtın. Zâhirden bâtına yol haritası.',
+    desc='Her ismin yedi kademesi: lügat, nass, kâinat, ahlâk, kalp, irfân ve bâtınî çerçeve. Zâhirden bâtına yol haritası.',
     path='/yedi-kademe/', body=kademe_body, active='kademe'))
 
 # ------------------------------------------------------------ 2) İsim sayfaları
