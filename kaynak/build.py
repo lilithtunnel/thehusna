@@ -253,7 +253,7 @@ for k, (r, lab, sub) in enumerate(LEVELS):
 kademe_body = f'''<article>
 <section class="frame mk" aria-labelledby="kd-title">
 <h1 class="page-title hd" id="kd-title"><span class="hd-a">Yol Haritası</span> <span class="hd-sep">·</span> <span class="hd-b">Zâhirden Bâtına Yedi Basamak</span></h1>
-<p class="lead">{escape(strip_tags(book['rehber_intro']))}</p>
+<p class="rehber-intro prose">{escape(strip_tags(book['rehber_intro']))}</p>
 <div class="swipe" data-label="Yedi kademe">{rungs}</div>
 </section>
 <p class="ladder-end"><a href="/" class="underlined-link">← Mukaddime</a><a href="{url_of(first)}" class="underlined-link">İlk isimden başla →</a><a href="/fihrist/" class="underlined-link">Fihrist →</a></p>

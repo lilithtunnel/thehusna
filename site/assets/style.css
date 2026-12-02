@@ -926,3 +926,5 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 #kd-title { font-size: 14px; letter-spacing: .1em; line-height: 18px; color: var(--muted); font-weight: 400; margin-bottom: var(--sp2); }
 #kd-title .hd-a { font-size: inherit; letter-spacing: inherit; text-transform: uppercase; }
 #kd-title .hd-b { font-size: inherit; letter-spacing: .02em; color: var(--muted); text-transform: none; }
+/* Yedi Kademe girişi: Mukaddime metniyle aynı punto (17px, düz); örnek alıntıya yer kalsın */
+.rehber-intro { font-size: 17px; line-height: 1.618; font-style: normal; margin: 0 0 var(--sp3); color: var(--ink-soft); }
