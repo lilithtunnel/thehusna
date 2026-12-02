@@ -49,12 +49,12 @@ for (const [u,n] of [['/yedi-kademe/',7],['/hatime/',7],['/',6]]) {
 }
 // Fihrist grupları
 await q.goto(B+'/fihrist/');await q.waitForTimeout(300);
-ok(await q.locator('.toc-group').count()===9,'9 grup');
+ok(await q.locator('.toc-group').count()===11,'11 grup');
 ok(await q.locator('.toc-group[open]').count()===1,'tek grup açık');
 await q.fill('#fihrist-search','rahman');await q.waitForTimeout(200);
 ok(await q.locator('.toc-group:not([hidden])').count()===1 && await q.locator('.toc-group[open]').count()===1,'arama eşleşen grubu açar');
 await q.fill('#fihrist-search','');await q.waitForTimeout(200);
-ok(await q.locator('.toc-group[open]').count()===1 && await q.locator('.toc-group:not([hidden])').count()===9,'arama temizlenince eski hâl');
+ok(await q.locator('.toc-group[open]').count()===1 && await q.locator('.toc-group:not([hidden])').count()===11,'arama temizlenince eski hâl');
 // Site içi arama
 await q.goto(B+'/');await q.waitForTimeout(300);
 await q.click('#search-open');await q.waitForTimeout(400);

@@ -519,6 +519,31 @@
     });
   }
 
+
+  /* ------------------------------------------------------------------ tasnif */
+  function initTasnif() {
+    var tabs = $('#tas-tabs'), body = $('#tas-body');
+    if (!tabs || !body) return;
+    var secs = $$('.tas-sec', body);
+    body.classList.add('tas-js');
+    var btns = secs.map(function (s) {
+      var h = $('h2', s), n = $('.tnum', h);
+      var b = el('button'); b.type = 'button';
+      b.appendChild(document.createTextNode(h.firstChild.textContent.trim()));
+      b.appendChild(el('span', 'c tnum', n ? n.textContent.replace('·', '').trim() : ''));
+      tabs.appendChild(b); return b;
+    });
+    function pick(i) {
+      secs.forEach(function (s, k) { s.hidden = k !== i; });
+      btns.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+      try { history.replaceState(null, '', '#' + secs[i].getAttribute('data-t')); } catch (e) {}
+    }
+    btns.forEach(function (b, i) { b.addEventListener('click', function () { pick(i); }); });
+    var h = (location.hash || '').replace('#', ''), start = 0;
+    secs.forEach(function (s, i) { if (s.getAttribute('data-t') === h) start = i; });
+    pick(start);
+  }
+
   /* ------------------------------------------------------ klavye gezintisi */
   function initKeys() {
     var prev = $('a[data-nav="prev"]'), next = $('a[data-nav="next"]');
@@ -583,7 +608,7 @@
     // Varsayılan: son okunan ismin grubu (yoksa ilk grup) açık
     (function () {
       var target = groups[0];
-      if (store.last) rows.forEach(function (r, i) { if (r.getAttribute('data-id') === store.last) target = groups[Math.floor(i / 11)] || target; });
+      if (store.last) rows.forEach(function (r, i) { if (r.getAttribute('data-id') === store.last) target = groups[Math.floor(i / 9)] || target; });
       if (target) target.open = true;
     })();
     paintDots();
@@ -764,6 +789,7 @@
     initHome();
     initSwipe();
     initSearch();
+    initTasnif();
     initKeys();
     initFihrist();
     initDefter();

@@ -57,7 +57,7 @@ assert len(set(slugs)) == 99, 'slug çakışması'
 def url_of(e): return f"/{e['slug']}/"
 
 # ------------------------------------------------------------ ortak şablon
-NAV = [('/', 'Mukaddime', 'home'), ('/yedi-kademe/', 'Yedi Kademe', 'kademe'), ('/fihrist/', 'Fihrist', 'fihrist'),
+NAV = [('/', 'Mukaddime', 'home'), ('/yedi-kademe/', 'Yedi Kademe', 'kademe'), ('/fihrist/', 'Fihrist', 'fihrist'), ('/tasnif/', 'Tasnif', 'tasnif'),
        ('/hatime/', 'Hâtime', 'hatime'), ('/defter/', 'Defter', 'defter')]
 
 THEME_BOOT = ("(function(){try{var s=JSON.parse(localStorage.getItem('esma_monograph_v1')||'{}');"
@@ -161,9 +161,11 @@ first = E[0]
 strip_html = ''.join(f'<a href="{url_of(e)}" data-id="{e["num"]}" aria-label="{e["num"]} {escape(e["name"])}"><i></i></a>' for e in E)
 slides = ''.join('<div class="slide">' + ''.join(f'<p>{mk_para(p)}</p>' for p in mk['paras'][i:i + 2]) + '</div>' for i in range(0, len(mk['paras']), 2))
 home_body = f'''<p class="tagline">{SITE_NAME}: {TAGLINE}</p>
+<div class="home-top">
 <section class="journey" aria-labelledby="yolculuk"><h2 class="section-title" id="yolculuk">Yolculuk <span id="journey-count" class="tnum"></span></h2>
 <div class="strip" id="strip">{strip_html}</div></section>
 <aside class="today" id="today" hidden aria-label="Bugünün ismi"></aside>
+</div>
 <article>
 <section class="frame mk" aria-labelledby="mk-title">
 <div class="kicker">{escape(strip_tags(mk['kicker']))}</div>
@@ -258,9 +260,9 @@ def toc_row(e):
             f'<span class="toc-name">{escape(e["name"])}</span>'
             f'<span class="ar toc-ar" dir="rtl" lang="ar">{escape(e["arabic"])}</span></a>\n')
 rows = ''
-for g in range(0, 99, 11):
-    ch = E[g:g + 11]
-    rows += (f'<details class="toc-group" data-g="{g // 11}"><summary><span class="tnum">{ch[0]["num"]}–{ch[-1]["num"]}</span>'
+for g in range(0, 99, 9):
+    ch = E[g:g + 9]
+    rows += (f'<details class="toc-group" data-g="{g // 9}"><summary><span class="tnum">{ch[0]["num"]}–{ch[-1]["num"]}</span>'
              f'<span class="gn">{escape(ch[0]["name"])} … {escape(ch[-1]["name"])}</span></summary>'
              f'<div class="toc-grid">{"".join(toc_row(x) for x in ch)}</div></details>\n')
 fihrist_body = f'''<section>
@@ -281,6 +283,46 @@ write('/fihrist/', page(
     title=f'Fihrist — Doksan Dokuz İsim · {SITE_NAME}',
     desc='Esmâü’l-Hüsnâ’nın doksan dokuz ismi: Tirmizî tertibiyle, Arapça hattı, kökü ve kısa anlamıyla içindekiler dizini.',
     path='/fihrist/', body=fihrist_body, active='fihrist'))
+
+# ------------------------------------------------------------------ 3b) Tasnif
+TYPES = [('cemal', 'Cemâl', 'CEMÂL'), ('celal', 'Celâl', 'CELÂL'), ('zat', 'Zât', 'ZÂT'), ('fiil', 'Fiil', 'FİİL'), ('tenzih', 'Tenzîh', 'TENZÎH')]
+def type_of(e):
+    m = re.match(r'İSM-İ\s+(\S+)', e['category'])
+    k = m.group(1) if m else ''
+    for slug, label, key in TYPES:
+        if k == key: return slug
+    return 'diger'
+def tr_low(s): return s.replace('İ', 'i').replace('I', 'ı').lower()
+def tr_cap(w):
+    w = tr_low(w)
+    return ('İ' if w[:1] == 'i' else w[:1].upper()) + w[1:]
+def tas_row(e):
+    head, _, tail = e['category'].partition('·')
+    words = head.strip().split()
+    shown = 'İsm-i ' + ' '.join(('ve' if tr_low(w) == 've' else tr_cap(w)) for w in words[1:])
+    sub = tr_low(tail.strip())
+    sub = (('İ' if sub[:1] == 'i' else sub[:1].upper()) + sub[1:]) if sub else ''
+    return (f'<a href="{url_of(e)}" class="toc-row" data-id="{e["num"]}" title="{attr(e["category"])}">'
+            f'<span class="toc-num tnum"><span>{e["num"]}</span><span class="dot-slot"></span></span>'
+            f'<span class="toc-name">{escape(e["name"])}<small>{escape(shown + (" · " + sub if sub else ""))}</small></span>'
+            f'<span class="ar toc-ar" dir="rtl" lang="ar">{escape(e["arabic"])}</span></a>\n')
+tsecs = ''
+for slug, label, key in TYPES + [('diger', 'Diğer', '')]:
+    ch = [e for e in E if type_of(e) == slug]
+    if not ch: continue
+    tsecs += (f'<section class="tas-sec" data-t="{slug}" aria-labelledby="t-{slug}"><h2 class="section-title" id="t-{slug}">{label} <span class="tnum">· {len(ch)}</span></h2>'
+              f'<div class="toc-grid">{"".join(tas_row(x) for x in ch)}</div></section>\n')
+tasnif_body = f'''<section class="frame">
+<div class="kicker">Tasnif</div>
+<h1 class="page-title">İsim Türleri</h1>
+<p class="lead">Kitap her ismin başlığında türünü belirtir: Cemâl, Celâl, Zât, Fiil, Tenzîh. Bazı isimler iki türü birlikte taşır; burada başlıktaki ilk tür esas alınmıştır.</p>
+<div class="tas-tabs" id="tas-tabs" role="group" aria-label="İsim türleri"></div>
+<div id="tas-body">{tsecs}</div>
+</section>'''
+write('/tasnif/', page(
+    title=f'Tasnif — İsim Türleri · {SITE_NAME}',
+    desc='Doksan dokuz ismin türlere göre dizini: Cemâl, Celâl, Zât, Fiil ve Tenzîh.',
+    path='/tasnif/', body=tasnif_body, active='tasnif'))
 
 # ----------------------------------------------------------------- 4) Hâtime
 ht = book['hatime']
@@ -362,10 +404,10 @@ open(os.path.join(OUT, 'assets', 'search.json'), 'w', encoding='utf-8').write(js
 open(os.path.join(OUT, 'assets', 'names.js'), 'w', encoding='utf-8').write('window.ESMA=' + names_js + ';\n')
 
 open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
-urls = ['/', '/yedi-kademe/', '/fihrist/'] + [url_of(e) for e in E] + ['/hatime/']
+urls = ['/', '/yedi-kademe/', '/fihrist/', '/tasnif/'] + [url_of(e) for e in E] + ['/hatime/']
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for u in urls:
-    pr = '1.0' if u == '/' else ('0.8' if u in ('/fihrist/', '/hatime/') else '0.7')
+    pr = '1.0' if u == '/' else ('0.8' if u in ('/fihrist/', '/hatime/', '/tasnif/') else '0.7')
     sm.append(f'<url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>')
 sm.append('</urlset>')
 open(os.path.join(OUT, 'sitemap.xml'), 'w').write('\n'.join(sm) + '\n')

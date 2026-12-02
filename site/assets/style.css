@@ -244,11 +244,12 @@ main:focus { outline: none; }
 .today .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; font-size: 16px; }
 .journey { margin: 0 0 16px; }
 .journey .section-title { margin-bottom: 8px; }
-.strip { display: grid; grid-template-columns: repeat(20, 1fr); margin: 0 -2px; }
-@media (min-width: 640px) { .strip { grid-template-columns: repeat(33, 1fr); } }
-.strip a { display: flex; align-items: center; justify-content: center; height: 20px; }
-.strip i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--field); transition: transform .15s; }
-.strip a:hover i, .strip a:focus-visible i { transform: scale(1.7); }
+.home-top { display: grid; grid-template-columns: 1fr; gap: 0 20px; align-items: start; }
+@media (min-width: 640px) { .home-top { grid-template-columns: 290px 1fr; } .home-top .today { margin-top: 26px; } }
+.strip { display: grid; grid-template-columns: repeat(9, 1fr); max-width: 330px; }
+.strip a { display: flex; align-items: center; justify-content: center; height: 27px; }
+.strip i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--field); transition: transform .15s; }
+.strip a:hover i, .strip a:focus-visible i { transform: scale(1.5); }
 .strip a.read i { background: var(--accent); border-color: var(--accent); }
 .strip a.today-dot i { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
 .strip a.last-dot i { border-color: var(--accent); border-width: 2px; }
@@ -369,3 +370,13 @@ main:focus { outline: none; }
 .search-results .sn { margin-top: 4px; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
 .search-results mark { background: color-mix(in srgb, var(--accent) 24%, transparent); color: inherit; padding: 0 1px; border-radius: 2px; }
 @media print { .search-overlay { display: none !important; } }
+
+/* ---- Tasnif ---- */
+.tas-tabs { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 14px; font-size: 15px; }
+.tas-tabs button { font: inherit; background: none; border: 0; border-bottom: 1px solid transparent; padding: 4px 0; color: var(--muted); cursor: pointer; }
+.tas-tabs button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tas-tabs .c { font-size: 12px; margin-left: 4px; opacity: .8; }
+.tas-sec + .tas-sec { margin-top: 22px; }
+.tas-sec .section-title { margin-bottom: 4px; }
+.toc-name small { display: block; font-size: 11px; letter-spacing: .04em; text-transform: none; color: var(--muted); font-style: italic; white-space: normal; line-height: 1.35; }
+.tas-js .tas-sec[hidden] { display: none; }
