@@ -196,7 +196,7 @@ home_body = f'''<p class="tagline">{SITE_NAME}: {TAGLINE}</p>
 <div class="kicker">{escape(strip_tags(mk['kicker']))}</div>
 <h1 class="page-title" id="mk-title">{escape(strip_tags(mk['title']))}</h1>
 <p class="lead">{escape(strip_tags(mk['lead']))}</p>
-<div class="swipe prose" data-label="Mukaddime" data-next-href="{url_of(first)}" data-next-label="1. isme geç →">{slides}</div>
+<div class="swipe prose" data-label="Mukaddime" data-next-href="{url_of(first)}" data-next-label="İlk isimden başla →">{slides}</div>
 </section>
 
 <section class="frame" aria-labelledby="refakat">

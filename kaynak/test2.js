@@ -50,7 +50,7 @@ for (const [u,n] of [['/yedi-kademe/',7],['/hatime/',7],['/',6]]) {
 // Mukaddime köprüsü
 await q.goto(B+'/');await q.waitForTimeout(400);
 for(let i=0;i<5;i++){await q.click('.frame .card-nav > button:last-child');await q.waitForTimeout(250);}
-ok((await q.textContent('.frame .card-nav > button:last-child')).includes('1. isme geç'),'son kartta köprü düğmesi');
+ok((await q.textContent('.frame .card-nav > button:last-child')).includes('İlk isimden başla'),'son kartta köprü düğmesi');
 await q.click('.frame .card-nav > button:last-child');await q.waitForTimeout(500);
 ok(q.url().includes('/01-allah/'),'köprü 1. isme götürür');
 // Dil menüsü + hreflang + Refâkat bağı
