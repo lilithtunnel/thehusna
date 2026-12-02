@@ -73,6 +73,8 @@ UI = {'tr': {
     'footer': 'Notların ve işaretlerin yalnızca bu tarayıcıda saklanır; hiçbir sunucuya gönderilmez. Tarayıcı verisini silersen kaybolur — Defter’den yedek alabilirsin.',
 }}
 T = UI[LANG]
+ICON_SEARCH = '<svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg>'
+ICON_THEME = '<svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7.4"/><path d="M12 4.6a7.4 7.4 0 0 1 0 14.8z" fill="currentColor" stroke="none"/></svg>'
 LANG_DIR = next(l[3] for l in LANGS if l[0] == LANG)
 NAV = [('/', 'home'), ('/yedi-kademe/', 'kademe'), ('/fihrist/', 'fihrist'), ('/tasnif/', 'tasnif'), ('/hatime/', 'hatime'), ('/defter/', 'defter')]
 
@@ -107,6 +109,7 @@ def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og
 <meta name="description" content="{attr(desc)}">
 <link rel="canonical" href="{canon}">
 {alternates}{links}<meta name="theme-color" content="#F1EBDF">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="color-scheme" content="light dark">
 <meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:locale" content="{T["og_locale"]}">
@@ -121,6 +124,7 @@ def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og
 <meta name="twitter:title" content="{attr(title)}">
 <meta name="twitter:description" content="{attr(desc)}">
 <meta name="twitter:image" content="{SITE}{og_image}">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -133,7 +137,8 @@ def page(*, title, desc, path, body, active=None, og_image='/og/default.png', og
 <div class="wrap">
 <header class="masthead">
 <a href="/" class="ink-link brand" aria-label="{T["brand_aria"]}">THE HUSNA</a>
-<nav class="nav" aria-label="{T["nav_aria"]}">{nav}<button type="button" id="search-open" class="plain-link" aria-haspopup="dialog" aria-label="{T["search_aria"]}">{T["search"]}</button><button type="button" id="theme-toggle" class="plain-link" aria-label="{T["night_aria"]}">{T["night"]}</button>{lang_menu}</nav>
+<div class="mast-tools"><button type="button" id="search-open" class="icon-btn" aria-haspopup="dialog" aria-label="{T["search_aria"]}" title="{T["search"]} ( / )">{ICON_SEARCH}<span class="lbl">{T["search"]}</span></button><button type="button" id="theme-toggle" class="icon-btn" aria-label="{T["night_aria"]}" title="{T["night"]}">{ICON_THEME}<span class="lbl">{T["night"]}</span></button>{lang_menu}</div>
+<nav class="nav" aria-label="{T["nav_aria"]}">{nav}</nav>
 </header>
 <main id="metin" tabindex="-1">
 {body}
@@ -394,12 +399,15 @@ defter_body = '''<section>
 <div><div class="kicker">Kişisel Kayıt</div><h1 class="page-title" style="margin:0">Defter</h1></div>
 <div class="defter-tools" id="defter-tools" hidden>
 <button type="button" id="export-txt" class="underlined-link" hidden>Metin olarak indir (.txt)</button>
-<button type="button" id="export-json" class="underlined-link" hidden>Yedekle (.json)</button>
+<button type="button" id="export-json" class="underlined-link" hidden>Yedeği indir (.json)</button>
 <button type="button" id="import-btn" class="underlined-link">Yedeği yükle</button>
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 </div>
 </div>
 <p class="status" id="defter-status" role="status" aria-live="polite"></p>
+<div class="offline" id="offline-box" hidden><span class="label">Çevrimdışı okuma</span>
+<span class="offline-text">Doksan dokuz ismi bu cihaza kaydet; internet olmadan da açılsın (yaklaşık 4 MB).</span>
+<button type="button" id="offline-btn" class="underlined-link">Cihaza kaydet</button> <span id="offline-status" role="status" aria-live="polite"></span></div>
 <div id="defter-root"><noscript><p class="hint">Defter, notları tarayıcında okuyabilmek için JavaScript ister.</p></noscript></div>
 </section>'''
 names_js = json.dumps([{'id': e['num'], 'slug': e['slug'], 'name': e['name'], 'ar': e['arabic'],
@@ -422,10 +430,55 @@ write('/404.html', page(
 # --------------------------------------------------------------- 7) varlıklar
 os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
 css = open(os.path.join(SRC, 'style.css'), encoding='utf-8').read()
-open(os.path.join(OUT, '_headers'), 'w').write('/*.html\n  Cache-Control: public, max-age=0, must-revalidate\n/\n  Cache-Control: public, max-age=0, must-revalidate\n/*/\n  Cache-Control: public, max-age=0, must-revalidate\n')
+open(os.path.join(OUT, '_headers'), 'w').write('/*.html\n  Cache-Control: public, max-age=0, must-revalidate\n/\n  Cache-Control: public, max-age=0, must-revalidate\n/*/\n  Cache-Control: public, max-age=0, must-revalidate\n/sw.js\n  Cache-Control: no-cache\n/manifest.webmanifest\n  Cache-Control: public, max-age=3600\n')
 open(os.path.join(OUT, 'assets', 'style.css'), 'w', encoding='utf-8').write(css)
 js = open(os.path.join(SRC, 'app.js'), encoding='utf-8').read().replace('/*SLUGS*/', ','.join(slugs))
 open(os.path.join(OUT, 'assets', 'app.js'), 'w', encoding='utf-8').write(js)
+# ---- Web uygulaması bildirimi ve çevrimdışı servis işçisi
+MANIFEST = {'name': 'The Husna — Esmâü’l-Hüsnâ', 'short_name': 'The Husna', 'description': 'Zâhirden Bâtına Yedi Kademeli Tefekkür ve Seyrüsülûk Rehberi',
+            'lang': LANG, 'dir': LANG_DIR, 'start_url': '/', 'scope': '/', 'display': 'standalone',
+            'background_color': '#F1EBDF', 'theme_color': '#F1EBDF',
+            'icons': [{'src': '/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
+                      {'src': '/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
+                      {'src': '/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
+open(os.path.join(OUT, 'manifest.webmanifest'), 'w', encoding='utf-8').write(json.dumps(MANIFEST, ensure_ascii=False, indent=1))
+fdir = os.path.join(OUT, 'assets', 'fonts')
+font_urls = sorted('/assets/fonts/' + f for f in os.listdir(fdir) if f.endswith('.woff2')) if os.path.isdir(fdir) else []
+core = ['/', '/yedi-kademe/', '/fihrist/', '/tasnif/', '/hatime/', '/defter/', f'/assets/style.css?v={V_CSS}', f'/assets/app.js?v={V_JS}',
+        '/assets/names.js', '/assets/search.json', '/favicon.svg', '/manifest.webmanifest', '/icon-192.png'] + font_urls
+all_pages = [url_of(e) for e in E]
+sw = """/* The Husna — çevrimdışı servis işçisi. Sürüm: %s */
+const VER = 'husna-%s';
+const CORE = %s;
+const PAGES = %s;
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VER).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('husna-') && k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname === '/sw.js') return;
+  if (r.mode === 'navigate') {            // sayfalar: önce ağ (güncel kalsın), yoksa kayıtlı kopya
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(VER).then(ch => ch.put(r, c)); } return res; })
+      .catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match('/'))));
+    return;
+  }
+  e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(VER).then(ch => ch.put(r, c)); } return res; })));
+});
+self.addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'cache-all') return;
+  const src = e.source;
+  e.waitUntil(caches.open(VER).then(async c => {
+    let done = 0; const total = PAGES.length;
+    for (const u of PAGES) { try { await c.add(u); } catch (err) {} done++; if (src) src.postMessage({ type: 'cache-progress', done, total }); }
+    if (src) src.postMessage({ type: 'cache-done', done, total });
+  }));
+});
+""" % (V_CSS + V_JS, V_CSS + V_JS, json.dumps(core), json.dumps(all_pages))
+open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw)
+
 # ---- Arama dizini (yalnızca arama açılınca yüklenir)
 def plain(t): return re.sub(r'\s+', ' ', strip_tags(t)).strip()
 sidx = [['M', 'Mukaddime · Eşikten Önce', '', plain(mk['lead']), '/', ' '.join(plain(p) for p in mk['paras'])],
@@ -448,7 +501,7 @@ sm.append('</urlset>')
 open(os.path.join(OUT, 'sitemap.xml'), 'w').write('\n'.join(sm) + '\n')
 
 open(os.path.join(OUT, 'favicon.svg'), 'w').write(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#FAF8F5"/>'
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#F1EBDF"/>'
     '<circle cx="32" cy="32" r="17" fill="none" stroke="#7A3E2E" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="#7A3E2E"/></svg>\n')
 
 json.dump([{'slug': e['slug'], 'num': e['num'], 'name': e['name'], 'arabic': e['arabic'], 'subtitle': e['subtitle']} for e in E],

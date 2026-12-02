@@ -450,3 +450,69 @@ body { font-size: 17px; line-height: 1.618; }
 .lang-list li .soon small { font-size: 11px; font-style: italic; margin-left: 6px; }
 #refakat { scroll-margin-top: 16px; }
 @media print { .lang { display: none !important; } }
+
+/* ======================================================================
+   Üst başlık yeniden: büyük marka, ikon araçlar, tek satır menü
+   ====================================================================== */
+.masthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp1) var(--sp2); }
+.brand { font-size: clamp(30px, 9.2vw, calc(14px * var(--phi) * var(--phi))); letter-spacing: .09em; line-height: 1; white-space: nowrap; }
+@media (min-width: 656px) { .brand { letter-spacing: .16em; } }
+.mast-tools { display: flex; align-items: center; gap: 4px; }
+.icon-btn { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; border-radius: 4px; }
+.icon-btn:hover, .icon-btn:focus-visible { color: var(--accent); }
+.icon-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lang > summary { padding: 6px 4px; }
+.nav { flex: 0 0 100%; flex-wrap: nowrap; gap: 0 var(--sp2); font-size: 13.5px; overflow-x: auto; scrollbar-width: none; margin-top: 2px; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { white-space: nowrap; }
+@media (min-width: 656px) { .nav { gap: 0 var(--sp3); font-size: 14px; overflow: visible; } }
+
+/* Başlık satırı (Esmâü’l-Hüsnâ: …) Eşikten Önce ile aynı punto ve renk */
+.tagline { font-size: calc(17px * var(--phi)); line-height: 1.25; color: var(--ink); margin: 0 0 var(--sp3); }
+
+/* Telefonda isim sayfası başlığı kompakt */
+@media (max-width: 655px) {
+  .entry-head .ar { font-size: 38px; margin-bottom: 6px; }
+  .entry-head h1 { font-size: 22px; letter-spacing: .1em; margin-bottom: 4px; }
+  .entry-head .category { display: none; }
+  .entry-head .subtitle { font-size: 15px; line-height: 1.5; margin-bottom: 8px; }
+  .entry-head .ornament { display: none; }
+  .view-bar { margin: -4px 0 10px; }
+  .entry-meta { margin-bottom: 8px; }
+  .strip a { height: 22px; }
+}
+
+/* Defter: çevrimdışı kutusu, tarihler, okunanlar */
+.offline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; border: 1px solid var(--rule); border-radius: 4px; padding: var(--sp2) var(--sp3); margin: 0 0 var(--sp3); font-size: 15px; }
+.offline .label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.offline .offline-text { color: var(--ink-soft); flex: 1 1 260px; }
+#offline-status { font-style: italic; color: var(--muted); font-size: 14px; }
+.note-item .when { font-size: 12px; color: var(--muted); letter-spacing: .06em; margin-left: auto; }
+.read-list { display: grid; grid-template-columns: 1fr; gap: 0 22px; padding: 4px 0 8px; }
+@media (min-width: 520px) { .read-list { grid-template-columns: 1fr 1fr; } }
+.read-list a { display: flex; gap: 8px; padding: 6px 0; color: var(--ink); text-decoration: none; border-top: 1px solid color-mix(in srgb, var(--rule) 55%, transparent); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+.read-list a:hover { color: var(--accent); }
+.read-list .n { color: var(--muted); min-width: 24px; font-size: 12px; }
+details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px solid var(--rule); color: var(--ink); }
+
+/* Yazdırma: kartlar akışa döner, süs öğeler gizlenir */
+@media print {
+  .levels.cards, .swipe.on { display: block !important; height: auto !important; overflow: visible !important; margin: 0 !important; }
+  .levels.cards .level, .swipe.on .slide { flex: none !important; padding: 0 !important; margin: 0 0 14pt !important; }
+  .levels.cards .level h2 .roman { display: inline; font-size: inherit; margin-right: 8px; }
+  .levels.cards .level h2 .sub { display: inline; }
+  .card-nav, .view-bar, .mast-tools, .nav, .strip, .journey, .today, .offline, .tas-tabs, .search-overlay { display: none !important; }
+  .tas-sec[hidden] { display: block !important; }
+  .frame, .today { border: 0 !important; padding: 0 !important; }
+  .swipe.on .slide[aria-hidden="true"] { display: block !important; }
+  [inert] { display: block !important; }
+}
+
+/* Telefonda marka ve araçlar tek satıra sığsın */
+.brand { font-size: clamp(28px, 8.8vw, calc(14px * var(--phi) * var(--phi))); letter-spacing: .06em; }
+@media (min-width: 656px) { .brand { letter-spacing: .16em; } }
+.mast-tools { gap: 0; }
+.icon-btn { padding: 5px; }
+.lang > summary { padding: 5px 3px; }
+.masthead { gap: 4px var(--sp1); }
+@media (max-width: 655px) { .nav { gap: 0 10px; font-size: 13px; } }

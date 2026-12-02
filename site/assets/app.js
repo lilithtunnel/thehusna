@@ -21,11 +21,13 @@
           marked: Array.isArray(p.marked) ? p.marked : [],
           read: Array.isArray(p.read) ? p.read : [],
           last: typeof p.last === 'string' ? p.last : null,
-          view: p.view === 'cards' || p.view === 'flow' ? p.view : null
+          view: p.view === 'cards' || p.view === 'flow' ? p.view : null,
+          dates: p.dates && typeof p.dates === 'object' && !Array.isArray(p.dates) ? p.dates : {},
+          pos: p.pos && typeof p.pos === 'object' && !Array.isArray(p.pos) ? p.pos : {}
         };
       }
     } catch (e) {}
-    return { theme: null, notes: {}, marked: [], read: [], last: null, view: null };
+    return { theme: null, notes: {}, marked: [], read: [], last: null, view: null, dates: {}, pos: {} };
   }
   var store = load();
 
@@ -48,7 +50,9 @@
     document.documentElement.setAttribute('data-theme', t);
     var b = $('#theme-toggle');
     if (b) {
-      b.textContent = t === 'night' ? 'Gündüz' : 'Gece';
+      var lb = $('.lbl', b);
+      if (lb) lb.textContent = t === 'night' ? 'Gündüz' : 'Gece'; else b.textContent = t === 'night' ? 'Gündüz' : 'Gece';
+      b.setAttribute('title', t === 'night' ? 'Gündüz' : 'Gece');
       b.setAttribute('aria-label', t === 'night' ? 'Gündüz görünümüne geç' : 'Gece görünümüne geç');
     }
     var m = $('meta[name="theme-color"]');
@@ -102,7 +106,7 @@
     var p = pending; pending = null;
     clearTimeout(noteTimer);
     var ok = mutate(function (s) {
-      if (p.value.trim()) s.notes[p.id] = p.value; else delete s.notes[p.id];
+      if (p.value.trim()) { s.notes[p.id] = p.value; s.dates[p.id] = new Date().toISOString(); } else { delete s.notes[p.id]; delete s.dates[p.id]; }
     });
     var ind = $('#save-indicator');
     if (ind) {
@@ -160,6 +164,9 @@
     node.classList.add('pulse');
     node.addEventListener('animationend', function h() { node.classList.remove('pulse'); node.removeEventListener('animationend', h); });
   }
+  function savePos(key, i, lastIdx) {
+    mutate(function (s) { if (i > 0 && i < lastIdx) s.pos[key] = i; else delete s.pos[key]; });
+  }
   function maxH(nodes) { return Math.max.apply(null, nodes.map(function (n) { return n.offsetHeight; })); }
 
   /* ---------------------------------------- okundu / kaldığın yer / kartlar */
@@ -190,7 +197,7 @@
     function seen(i) { return !!(nav && nav.dots[i] && nav.dots[i].classList.contains('seen')); }
     function paint() {
       if (!nav) return;
-      if (shown !== cur) { if (shown !== -1) pulse(cards[cur]); shown = cur; }
+      if (shown !== cur) { if (shown !== -1) { pulse(cards[cur]); savePos(id, cur, cards.length - 1); } shown = cur; }
       nav.dots.forEach(function (d, i) {
         if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
         if (i <= cur) d.classList.add('seen');
@@ -241,7 +248,8 @@
       document.addEventListener('keydown', cardKeys);
       window.addEventListener('resize', onResize);
       var h = hashCard();
-      cur = h == null ? 0 : h;
+      var saved = parseInt(store.pos[id], 10);
+      cur = h != null ? h : (saved > 0 && saved < cards.length - 1 ? saved : 0);
       paint(); fit(); go(cur, true);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); go(cur, true); });
       vb.textContent = 'Akış görünümü';
@@ -292,24 +300,28 @@
     var box = $('#today'), strip = $('#strip');
     if (!box || !strip) return;
     var ESMA = window.ESMA || [];
-    var day = Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 86400000);
-    var base = Math.floor(Date.UTC(2026, 11, 2) / 86400000);
     var n = ESMA.length || 99;
-    var t = ESMA[(((day - base) % n) + n) % n];
-    var lastId = store.last;
-    var last = null;
-    ESMA.forEach(function (e) { if (e.id === lastId) last = e; });
+    var readAll = store.read.filter(function (k) { return /^(0[1-9]|[1-9][0-9])$/.test(k); });
+    var lastId = store.last, last = null, lastIdx = -1;
+    ESMA.forEach(function (e, i) { if (e.id === lastId) { last = e; lastIdx = i; } });
+    // Sıradaki isim: son baktığından sonraki, henüz okunmamış ilk isim
+    var t = null, k;
+    for (k = 1; k <= n; k++) {
+      var cand = ESMA[(lastIdx + k + n) % n];
+      if (cand && readAll.indexOf(cand.id) === -1) { t = cand; break; }
+    }
+    if (!t) t = ESMA[(lastIdx + 1 + n) % n];
     if (t) {
       box.textContent = '';
-      box.appendChild(el('span', 'label', 'Bugünün ismi'));
+      box.appendChild(el('span', 'label', last ? 'Sıradaki isim' : 'İlk isim'));
       var ar = el('div', 'ar', t.ar); ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar');
       box.appendChild(ar);
       box.appendChild(el('div', 'nm', t.name));
       box.appendChild(el('p', 'sb', t.sub));
       var links = el('div', 'links');
-      var a1 = el('a', 'underlined-link', 'Bugün bunu oku →'); a1.href = '/' + t.slug + '/'; links.appendChild(a1);
+      var a1 = el('a', 'underlined-link', last ? 'Bu ismi oku →' : 'İlk ismi oku →'); a1.href = '/' + t.slug + '/'; links.appendChild(a1);
       if (last && last.id !== t.id) {
-        var a2 = el('a', 'underlined-link', 'Devam et: ' + last.id + ' ' + last.name + ' →'); a2.href = '/' + last.slug + '/'; links.appendChild(a2);
+        var a2 = el('a', 'underlined-link', 'Son baktığın: ' + last.id + ' ' + last.name + ' →'); a2.href = '/' + last.slug + '/'; links.appendChild(a2);
       }
       box.appendChild(links);
       box.hidden = false;
@@ -333,7 +345,7 @@
       ESMA.forEach(function (e) { if (e.id === id) nm = e.name; });
       tip.textContent = id + ' · ' + nm;
       var st = reads.indexOf(id) !== -1 ? 'okundu' : '';
-      if (t && id === t.id) st = st ? st + ' · bugün' : 'bugün';
+      if (t && id === t.id) st = st ? st + ' · sıradaki' : 'sıradaki';
       if (st) tip.appendChild(el('small', null, st));
       tip.classList.add('on');
       var r = a.getBoundingClientRect(), w = tip.offsetWidth;
@@ -380,7 +392,7 @@
     function fit() { sw.style.height = maxH(slides) + 'px'; }
     var shown = -1;
     function paint() {
-      if (shown !== cur) { if (shown !== -1) pulse(slides[cur]); shown = cur; }
+      if (shown !== cur) { if (shown !== -1) { pulse(slides[cur]); savePos('sw:' + (sw.getAttribute('data-label') || ''), cur, slides.length - 1 + (sw.getAttribute('data-next-href') ? 0 : 0)); } shown = cur; }
       ds.forEach(function (d, i) {
         if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
         if (i <= cur) d.classList.add('seen');
@@ -416,7 +428,10 @@
     });
     window.addEventListener('resize', function () { go(cur, true); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { go(cur, true); });
+    var sp = parseInt(store.pos['sw:' + (sw.getAttribute('data-label') || '')], 10);
+    if (sp > 0 && sp < slides.length) cur = sp;
     paint(); fit();
+    if (cur > 0) sw.scrollTo({ left: slides[cur].offsetLeft - sw.offsetLeft, behavior: 'auto' });
   }
 
 
@@ -568,6 +583,33 @@
     pick(start);
   }
 
+
+  /* ------------------------------------------------ çevrimdışı okuma (servis işçisi) */
+  function initOffline() {
+    if (!('serviceWorker' in navigator)) return;
+    var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!secure) return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+    var box = $('#offline-box'), btn = $('#offline-btn'), st = $('#offline-status');
+    if (!box || !btn) return;
+    box.hidden = false;
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      var d = e.data || {};
+      if (d.type === 'cache-progress') st.textContent = d.done + ' / ' + d.total;
+      if (d.type === 'cache-done') { st.textContent = 'Hazır — ' + d.done + ' sayfa bu cihazda.'; btn.disabled = false; try { localStorage.setItem('esma_offline_ok', '1'); } catch (x) {} }
+    });
+    try { if (localStorage.getItem('esma_offline_ok')) st.textContent = 'Daha önce kaydedildi. Yenilemek için tekrar bas.'; } catch (x) {}
+    btn.addEventListener('click', function () {
+      btn.disabled = true; st.textContent = 'Başlıyor…';
+      navigator.serviceWorker.ready.then(function (reg) {
+        if (reg.active) reg.active.postMessage({ type: 'cache-all' });
+        else { st.textContent = 'Servis hazır değil, sayfayı yenileyip tekrar dene.'; btn.disabled = false; }
+      });
+    });
+  }
+
   /* ------------------------------------------------------ klavye gezintisi */
   function initKeys() {
     var prev = $('a[data-nav="prev"]'), next = $('a[data-nav="next"]');
@@ -656,7 +698,7 @@
       var noted = ESMA.filter(function (e) { return hasNote(e.id); });
       var hat = hasNote('hatime');
       var marked = ESMA.filter(function (e) { return isMarked(e.id); });
-      var any = noted.length || hat || marked.length;
+      var any = noted.length || hat || marked.length || store.read.length;
 
       var tools = $('#defter-tools');
       tools.hidden = false; // içe aktarma her zaman açık
@@ -678,6 +720,7 @@
         top.appendChild(a);
         var ar = el('span', 'ar', e.ar); ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar');
         top.appendChild(ar);
+        if (store.dates[e.id]) { var d0 = new Date(store.dates[e.id]); if (!isNaN(d0)) top.appendChild(el('span', 'when tnum', d0.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }))); }
         it.appendChild(top);
         it.appendChild(el('p', 'q', e.q));
         it.appendChild(el('p', 'text', String(store.notes[e.id]).trim()));
@@ -720,6 +763,27 @@
         sec2.appendChild(box2);
       }
       root.appendChild(sec2);
+
+      // Okunanlar
+      var readIds = store.read.filter(function (k) { return /^(0[1-9]|[1-9][0-9])$/.test(k); });
+      var readE = ESMA.filter(function (e) { return readIds.indexOf(e.id) !== -1; });
+      var sec3 = el('div', 'defter-section');
+      sec3.appendChild(el('h2', 'section-title', 'Okunan İsimler · ' + readE.length + ' / 99'));
+      if (!readE.length) {
+        sec3.appendChild(el('p', 'hint', 'Bir ismin yedinci kademesine vardığında burada görünür.'));
+      } else {
+        var det = el('details', 'read-box');
+        det.appendChild(el('summary', null, readE.length + ' isim okundu — listeyi aç'));
+        var grid = el('div', 'read-list');
+        readE.forEach(function (e) {
+          var ra = el('a'); ra.href = '/' + e.slug + '/';
+          ra.appendChild(el('span', 'n tnum', e.id)); ra.appendChild(document.createTextNode(e.name));
+          grid.appendChild(ra);
+        });
+        det.appendChild(grid);
+        sec3.appendChild(det);
+      }
+      root.appendChild(sec3);
     }
 
     function download(name, type, text) {
@@ -739,7 +803,7 @@
       if (noted.length || hasNote('hatime')) {
         out.push('TEFEKKÜR NOTLARI', '');
         noted.forEach(function (e) {
-          out.push(e.id + '. ' + e.name + ' (' + e.ar + ')');
+          out.push(e.id + '. ' + e.name + ' (' + e.ar + ')' + (store.dates[e.id] ? ' — ' + new Date(store.dates[e.id]).toLocaleDateString('tr-TR') : ''));
           out.push('Tefekkür İşareti: ' + e.q);
           out.push(String(store.notes[e.id]).trim());
           out.push('', line, '');
@@ -759,9 +823,9 @@
 
     $('#export-json').addEventListener('click', function () {
       store = load();
-      var data = { kaynak: 'thehusna.com', surum: 1, tarih: new Date().toISOString(), notes: store.notes, marked: store.marked, read: store.read };
+      var data = { kaynak: 'thehusna.com', surum: 1, tarih: new Date().toISOString(), notes: store.notes, marked: store.marked, read: store.read, dates: store.dates };
       download('esmaul-husna-yedek.json', 'application/json', JSON.stringify(data, null, 2));
-      say('Yedek indirildi. Başka bir cihaza taşımak için “Yedeği yükle”yi kullanabilirsin.');
+      say('Yedek indirildi. Başka bir cihaza taşımak için o cihazda “Yedeği yükle”yi kullan.');
     });
 
     var file = $('#import-file');
@@ -784,6 +848,10 @@
           if (validId(k) && typeof notes[k] === 'string' && notes[k].trim()) { cleanNotes[k] = notes[k]; nN++; }
         });
         var cleanRead = (data && Array.isArray(data.read) ? data.read : []).filter(function (k) { return typeof k === 'string' && /^(0[1-9]|[1-9][0-9])$/.test(k); });
+        var cleanDates = {};
+        if (data && data.dates && typeof data.dates === 'object' && !Array.isArray(data.dates)) {
+          Object.keys(data.dates).forEach(function (k) { if (validId(k) && typeof data.dates[k] === 'string' && !isNaN(new Date(data.dates[k]))) cleanDates[k] = data.dates[k]; });
+        }
         var cleanMarks = (marks || []).filter(function (k) { return typeof k === 'string' && /^(0[1-9]|[1-9][0-9])$/.test(k); });
         var msg = 'Yedekte ' + nN + ' not ve ' + cleanMarks.length + ' işaret var.\n\nMevcut defterinle birleştirilsin mi? Aynı isimde not varsa yedektekiyle değiştirilir.';
         if (!window.confirm(msg)) { say('İçe aktarma iptal edildi.'); return; }
@@ -791,6 +859,7 @@
           Object.keys(cleanNotes).forEach(function (k) { s.notes[k] = cleanNotes[k]; });
           cleanMarks.forEach(function (k) { if (s.marked.indexOf(k) === -1) s.marked.push(k); });
           cleanRead.forEach(function (k) { if (s.read.indexOf(k) === -1) s.read.push(k); });
+          Object.keys(cleanDates).forEach(function (k) { if (cleanNotes[k]) s.dates[k] = cleanDates[k]; });
         });
         say(ok ? 'Yedek içe aktarıldı.' : 'Kaydedilemedi — bu tarayıcıda depolama kapalı.');
         render();
@@ -814,6 +883,7 @@
     initSwipe();
     initSearch();
     initTasnif();
+    initOffline();
     var lm = $('#lang-menu');
     if (lm) {
       document.addEventListener('click', function (e) { if (lm.open && !lm.contains(e.target)) lm.open = false; });
