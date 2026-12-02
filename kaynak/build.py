@@ -221,7 +221,7 @@ home_body = f'''
 write('/index.html', page(
     title='THE HUSNA — Esmâü’l-Hüsnâ: Zâhirden Bâtına Yedi Kademeli Tefekkür ve Seyrüsülûk Rehberi',
     tagline=True,
-    desc='Doksan dokuz ismin her biri için lügat, nass, kâinat, ahlâk, kalp ve irfân boyunca yedi kademeli tefekkür. Önce eşikten önce: mukaddime.',
+    desc='Doksan dokuz ismin her biri için lügat, nass, kâinat, ahlâk, kalp ve irfân boyunca yedi kademeli tefekkür.',
     path='/', body=home_body, active='home',
     scripts='<script src="/assets/names.js"></script>\n'))
 
