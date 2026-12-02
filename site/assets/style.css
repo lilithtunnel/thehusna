@@ -119,9 +119,15 @@ main:focus { outline: none; }
 }
 .underlined-link:hover { color: var(--accent); text-decoration-color: var(--accent); }
 /* ---- Üst başlık ---- */
-.masthead { border-bottom: 1px solid var(--rule); }
-.brand { font-style: normal; font-weight: 400; }
-.nav { display: flex; align-items: baseline; }
+.masthead {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--sp1);
+  border-bottom: 1px solid var(--rule); margin-bottom: var(--sp4); padding-bottom: var(--sp2);
+}
+.brand {
+  font-style: normal; font-weight: 400; font-size: clamp(30px, 13.2vw, calc(14px * var(--phi) * var(--phi) * var(--phi)));
+  line-height: 1; letter-spacing: .04em; white-space: nowrap;
+}
+.nav { display: flex; align-items: baseline; flex: 0 0 100%; flex-wrap: wrap; gap: 2px var(--sp2); font-size: 13.5px; margin-top: 2px; }
 /* ---- Alan çizgisi (yazı ve arama) ---- */
 .paper-input, .paper-textarea {
   display: block;
@@ -154,22 +160,13 @@ main:focus { outline: none; }
   flex-wrap: wrap;
 }
 .entry-head { text-align: center; }
-.entry-head .ar { color: var(--ink); }
-.entry-head h1 { text-transform: uppercase; letter-spacing: .14em; line-height: 1.4; }
+.entry-head .ar { color: var(--ink); font-size: calc(17px * var(--phi) * var(--phi)); line-height: 1.9; margin-bottom: var(--sp3); }
+.entry-head h1 { text-transform: uppercase; letter-spacing: .14em; line-height: 1.4; font-size: calc(17px * var(--phi)); margin: 4px 0 var(--sp1); }
 .entry-head .category { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); line-height: 1.6; }
 .entry-head .subtitle { font-style: italic; color: var(--muted); line-height: 1.625; max-width: 520px; margin: 0 auto 16px; }
 .ornament { width: 32px; height: 1px; background: var(--rule); margin: 0 auto; }
-@media (max-width: 480px) {
-  .entry-head h1 { letter-spacing: .1em; }
-}
-.level h2, .section-title {
-  font-size: 12px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 12px;
-  line-height: 1.8;
-}
+.level h2 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; line-height: 1.8; }
+.section-title { margin-bottom: 12px; }
 .level h2 .roman { color: var(--accent); margin-right: 10px; }
 .level h2 .sub { text-transform: none; letter-spacing: .02em; font-style: italic; font-size: 13px; margin-left: 10px; opacity: .95; }
 .level p { color: var(--ink-soft); }
@@ -234,7 +231,7 @@ main:focus { outline: none; }
 .card-nav > button:last-child { text-align: right; }
 .card-nav > button[disabled] { opacity: .3; cursor: default; }
 .card-dots { display: flex; gap: 0; flex: 0 0 auto; }
-.card-dots button { background: none; border: 0; cursor: pointer; min-width: 0; width: 22px; height: 32px; padding: 0; position: relative; }
+.card-dots button { background: none; border: 0; cursor: pointer; min-width: 0; padding: 0; position: relative; }
 .card-dots button::after {
   content: '';
   position: absolute;
@@ -258,7 +255,7 @@ main:focus { outline: none; }
 }
 /* ---- Bugün ve yolculuk (Mukaddime) ---- */
 .frame, .today { margin: 0 0 20px; border: 1px solid var(--rule); border-radius: 4px; }
-.today { text-align: center; margin-bottom: 14px; padding: 16px 20px 14px; }
+.today { text-align: center; position: relative; cursor: pointer; transition: opacity 1.1s ease-in-out, border-color .2s; }
 .frame .page-title { font-size: 28px; margin-bottom: 14px; }
 .frame .lead { font-size: 18px; margin-bottom: 22px; }
 .frame.colophon { margin-top: 0; font-size: 14.5px; }
@@ -281,13 +278,13 @@ main:focus { outline: none; }
   .swipe.on { transition: none; }
 }
 .today .label { display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
-.today .ar { color: var(--ink); }
-.today .nm { letter-spacing: .12em; text-transform: uppercase; }
+.today .ar { color: var(--ink); font-size: calc(17px * var(--phi) * var(--phi)); line-height: 1.9; margin-bottom: var(--sp2); }
+.today .nm { letter-spacing: .12em; text-transform: uppercase; font-size: calc(17px * 1.272); margin-top: 0; }
 .today .sb { font-style: italic; color: var(--muted); font-size: 15px; margin: 8px auto 14px; max-width: 460px; }
-.today .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; font-size: 16px; }
+.today .links { display: flex; flex-wrap: wrap; justify-content: center; font-size: 16px; }
 .journey { margin: 0 0 16px; }
 .journey .section-title { margin-bottom: 8px; }
-.home-top { display: grid; grid-template-columns: 1fr; align-items: start; }
+.home-top { display: grid; grid-template-columns: 1fr; align-items: start; gap: 0 var(--sp3); }
 @media (min-width: 640px) {
   .home-top { grid-template-columns: 290px 1fr; }
 }
@@ -316,7 +313,10 @@ main:focus { outline: none; }
 .tip.on { opacity: 1; }
 .tip small { opacity: .75; margin-left: 8px; letter-spacing: 0; }
 /* ---- Mukaddime ve Hâtime ---- */
-.tagline { font-style: italic; color: var(--muted); }
+.tagline {
+  flex: 0 0 100%; font-style: italic; color: color-mix(in srgb, var(--ink) 50%, var(--muted)); margin: var(--sp1) 0 0;
+  font-size: min(calc((100vw - 42px) / 19.2), 22.652px); line-height: 1.3;
+}
 .page-title { font-size: 30px; line-height: 1.25; margin-bottom: 24px; }
 .lead { font-style: italic; font-size: 20px; line-height: 1.6; margin-bottom: 40px; }
 .prose > * + * { margin-top: 24px; }
@@ -555,9 +555,6 @@ body { font-size: 17px; line-height: 1.618; }
 @media (min-width: 656px) {
   .wrap { padding: var(--sp4) 0 var(--sp5); }
 }
-.masthead { margin-bottom: var(--sp4); padding-bottom: var(--sp2); }
-.brand { font-size: calc(14px * var(--phi)); }
-.tagline { margin-bottom: var(--sp3); }
 .page-title, .frame .page-title { font-size: calc(17px * var(--phi)); line-height: 1.25; margin-bottom: var(--sp2); }
 .lead, .frame .lead { font-size: calc(17px * 1.272); line-height: var(--phi); margin-bottom: var(--sp3); }
 .frame, .today { padding: var(--sp3); margin-bottom: var(--sp2); }
@@ -566,12 +563,8 @@ body { font-size: 17px; line-height: 1.618; }
 .frame .card-nav { margin-bottom: 0; }
 .entry-meta { margin-bottom: var(--sp3); }
 .entry-head { margin-bottom: var(--sp3); }
-.entry-head .ar { font-size: calc(17px * var(--phi) * var(--phi)); }
-.entry-head h1 { font-size: calc(17px * var(--phi)); margin-bottom: var(--sp1); }
 .entry-head .category { margin-bottom: var(--sp2); }
 .entry-head .subtitle { font-size: 17px; margin-bottom: var(--sp2); }
-.today .ar { font-size: calc(17px * var(--phi) * var(--phi)); }
-.today .nm { font-size: calc(17px * 1.272); }
 .levels.cards .level h2 .roman, .rung-head .roman { font-size: calc(17px * var(--phi)); }
 .levels.cards .level, .levels.cards .level.last { padding-top: var(--sp2); }
 .level { margin-bottom: var(--sp3); }
@@ -579,7 +572,6 @@ body { font-size: 17px; line-height: 1.618; }
 .reflection .question { font-size: calc(17px * 1.127); margin-bottom: var(--sp3); }
 .footer { margin-top: var(--sp4); padding-top: var(--sp3); }
 .journey { margin-bottom: var(--sp3); }
-.home-top { gap: 0 var(--sp3); }
 @media (min-width: 656px) {
   .home-top { grid-template-columns: 1fr var(--phi-col, 1.618fr); }
   .home-top .today { margin-top: 28px; }
@@ -641,8 +633,6 @@ body { font-size: 17px; line-height: 1.618; }
 /* ======================================================================
    Üst başlık yeniden: büyük marka, ikon araçlar, tek satır menü
    ====================================================================== */
-.masthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-.brand { font-size: clamp(30px, 9.2vw, calc(14px * var(--phi) * var(--phi))); line-height: 1; white-space: nowrap; }
 .mast-tools { display: flex; align-items: center; }
 .icon-btn {
   background: none;
@@ -657,13 +647,11 @@ body { font-size: 17px; line-height: 1.618; }
 }
 .icon-btn:hover, .icon-btn:focus-visible { color: var(--accent); }
 .icon-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.nav { flex: 0 0 100%; flex-wrap: wrap; gap: 2px var(--sp2); font-size: 13.5px; margin-top: 2px; }
 .nav a { white-space: nowrap; }
 @media (min-width: 656px) {
   .nav { gap: 2px var(--sp3); font-size: 14px; }
 }
 /* Başlık satırı (Esmâü’l-Hüsnâ: …) Eşikten Önce ile aynı punto ve renk */
-.tagline { flex: 0 0 100%; font-size: calc(14px * var(--phi) * var(--phi) / var(--phi)); color: color-mix(in srgb, var(--ink) 50%, var(--muted)); }
 .tagline span { display: block; text-wrap: balance; }
 /* Telefonda isim sayfası başlığı kompakt */
 @media (max-width: 655px) {
@@ -722,11 +710,9 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
   [inert] { display: block !important; }
 }
 /* Telefonda marka ve araçlar tek satıra sığsın */
-.brand { font-size: clamp(28px, 8.8vw, calc(14px * var(--phi) * var(--phi))); }
 .mast-tools { gap: 0; }
 .icon-btn { padding: 5px; }
 .lang > summary { padding: 5px 3px; }
-.masthead { gap: 4px var(--sp1); }
 @media (max-width: 655px) {
   .nav { gap: 0 10px; font-size: 13px; }
 }
@@ -740,11 +726,9 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
   .view-bar { margin: 0 0 6px; }
 }
 /* THE HUSNA bir φ daha büyük; alt başlık eski marka boyutunun φ'de biri */
-.brand { font-size: clamp(30px, 13.2vw, calc(14px * var(--phi) * var(--phi) * var(--phi))); letter-spacing: .04em; }
 @media (min-width: 656px) {
   .brand { letter-spacing: .1em; }
 }
-.tagline { margin: var(--sp1) 0 0; font-size: clamp(17.3px, 5.44vw, calc(14px * var(--phi) * var(--phi) / var(--phi))); }
 @media (max-width: 655px) {
   .mast-tools { order: -1; flex: 0 0 100%; justify-content: flex-end; }
   .brand { flex: 0 0 100%; }
@@ -754,7 +738,6 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
   .nav { gap: 0 8px; font-size: 12.5px; }
 }
 /* Alt başlık her genişlikte iki satır, ikisi de tek satır; masaüstünde üst sınır 22,65 px */
-.tagline { font-size: min(calc((100vw - 42px) / 19.2), 22.652px); line-height: 1.3; }
 /* Bugünün ismi kutusu: 9 saniyede bir değişir */
 .today.fade { opacity: 0; }
 .today .rot {
@@ -770,9 +753,7 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
   cursor: pointer;
 }
 .today .rot:hover, .today .rot:focus-visible { color: var(--accent); }
-.today { position: relative; }
 /* Bugünün ismi çerçevesinin her yeri köprü: ana bağlantı kutuyu kaplar */
-.today { cursor: pointer; transition: opacity 1.1s ease-in-out, border-color .2s; }
 .today:hover { border-color: var(--accent); }
 /* Fihrist: bir kerede tek grup */
 .toc-nav { display: flex; align-items: center; gap: var(--sp1); flex-wrap: wrap; margin: var(--sp1) 0 var(--sp1); }
@@ -835,8 +816,6 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
   .toc-row.long .toc-ar { font-size: 16px; }
 }
 /* Arapça hat ile Latin isim arasını aç: harekeler birbirine girmesin */
-.entry-head h1 { margin-top: 4px; }
-.today .nm { margin-top: 0; }
 .today .rot { position: absolute !important; }
 @media (min-width: 640px) {
   .home-top .today { margin-top: 0 !important; }
@@ -845,10 +824,7 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 @media (pointer: coarse) {
   .strip a { height: 26px !important; }
 }
-.colophon .label { display: block; margin: 0 0 6px; }
 /* Arapça hat ile Latin isim arası: harekeler ismin üstüne binmesin */
-.today .ar { line-height: 1.9; margin-bottom: var(--sp2); }
-.entry-head .ar { line-height: 1.9; margin-bottom: var(--sp3); }
 @media (max-width: 655px) {
   .entry-head .ar { line-height: 1.7; margin-bottom: var(--sp2); }
 }
@@ -882,49 +858,37 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 .today .links { flex-direction: column; align-items: center; gap: var(--sp1) 0; }
 /* Seyrüsülûk başlığı çerçevede ortalı (İsim kutusu gibi) */
 .home-top .journey .section-title { text-align: center; }
-/* Başlıklarda "ÜST ETİKET · Başlık" yan yana */
-.hd-a { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+/* Üst etiket ve başlık yan yana: ayırıcı nokta */
 .hd-sep { color: var(--muted); }
-.hd-b { text-transform: none; letter-spacing: normal; color: var(--ink); }
-.section-title .hd-b { letter-spacing: .02em; }
 /* Kaynak notu: ikinci paragraf yeni satırda */
 .colophon .col-p { margin: 0; }
 .colophon .col-p.first { display: inline; }
 .colophon .col-p + .col-p { margin-top: var(--sp2); }
-.colophon strong { font-weight: 700; color: var(--ink); }
-/* Seyrüsülûk başlığı ile İsim etiketi: aynı punto, aralık ve satır yüksekliği → aynı taban çizgisi */
-.home-top .journey .section-title, .home-top .today .label {
-  font-size: 12px; letter-spacing: .14em; line-height: 18px; margin: 0 0 var(--sp2); display: block; font-weight: 400;
-}
+/* Seyrüsülûk başlığı ile İsim etiketi aynı taban çizgisinde */
+.home-top .journey .section-title, .home-top .today .label { display: block; margin: 0 0 var(--sp2); }
+/* Kaynak notu etiketi */
+.colophon .label { display: block; margin: 0 0 var(--sp1); }
 /* Kaynak notunda yazar adları: kalın değil, sekmelerdeki vurgu tonunda */
 .colophon strong { font-weight: 400; color: var(--accent); }
-/* "ÜST ETİKET · Başlık": iki parça aynı puntoda */
-.page-title.hd { font-size: clamp(17px, 5.2vw, 22px); line-height: 1.3; }
-.section-title.hd { font-size: 14px; line-height: 1.5; }
-.hd .hd-a, .hd .hd-b { font-size: inherit; }
-.page-title.hd .hd-a { letter-spacing: .08em; }
-.section-title.hd .hd-a { letter-spacing: .1em; }
-/* Ana sayfa alt başlıkları: Refâkat başlığıyla aynı punto, aralık ve renk */
-.frame.mk .page-title.hd,
-#refakat,
-.home-top .journey .section-title,
-.home-top .today .label,
-.colophon .label {
-  font-size: 14px; letter-spacing: .1em; line-height: 18px; text-transform: uppercase; color: var(--muted); font-weight: 400;
-}
-.frame.mk .page-title.hd { margin-bottom: var(--sp2); }
-.home-top .journey .section-title, .home-top .today .label { margin: 0 0 var(--sp2); }
-.colophon .label { margin: 0 0 var(--sp1); }
-.frame.mk .page-title.hd .hd-a, #refakat .hd-a { font-size: inherit; letter-spacing: inherit; }
-.frame.mk .page-title.hd .hd-b, #refakat .hd-b { font-size: inherit; letter-spacing: .02em; color: var(--ink); text-transform: none; }
-/* Hâtime başlıkları da aynı punto ve renkte */
-#ht-title, #son { font-size: 14px; letter-spacing: .1em; line-height: 18px; text-transform: uppercase; color: var(--muted); font-weight: 400; }
-#ht-title { margin-bottom: var(--sp2); }
-#ht-title .hd-a, #son .hd-a { font-size: inherit; letter-spacing: inherit; }
-#ht-title .hd-b, #son .hd-b { font-size: inherit; letter-spacing: .02em; color: var(--ink); text-transform: none; }
-/* Yedi Kademe başlığı: iki parça da "Yol Haritası" puntosunda ve renginde */
-#kd-title { font-size: 14px; letter-spacing: .1em; line-height: 18px; color: var(--muted); font-weight: 400; margin-bottom: var(--sp2); }
-#kd-title .hd-a { font-size: inherit; letter-spacing: inherit; text-transform: uppercase; }
-#kd-title .hd-b { font-size: inherit; letter-spacing: .02em; color: var(--muted); text-transform: none; }
 /* Yedi Kademe girişi: Mukaddime metniyle aynı punto (17px, düz); örnek alıntıya yer kalsın */
 .rehber-intro { font-size: 17px; line-height: 1.618; font-style: normal; margin: 0 0 var(--sp3); color: var(--ink-soft); }
+/* ===== Başlık standardı: tüm sayfa ve bölüm başlıkları aynı punto, aralık ve renkte ===== */
+.page-title.hd, .section-title, .today .label, .colophon .label {
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 400;
+}
+.page-title.hd { margin: 0 0 var(--sp2); }
+.defter-head .page-title.hd { margin: 0; }
+.hd .hd-a { font-size: inherit; letter-spacing: inherit; text-transform: uppercase; }
+.hd .hd-b { font-size: inherit; letter-spacing: .02em; color: var(--ink); text-transform: none; }
+/* ===== Dokunma hedefleri ≥ 24px ===== */
+.nav a, .pager .mid a, button.plain-link, button.underlined-link { display: inline-flex; align-items: center; min-height: 24px; }
+.card-dots button { width: 24px; height: 32px; }
+.tn-dot { min-width: 24px; min-height: 24px; }
+.strip a { position: relative; }
+.strip a::after { content: ''; position: absolute; inset: -2px; }
+.rung-ex a { padding: 5px 0; }

@@ -14,7 +14,7 @@ SITE_NAME = 'Esmâü’l-Hüsnâ'
 TAGLINE = 'Zâhirden Bâtına Yedi Kademeli Tefekkür ve Seyrüsülûk Rehberi'
 INTRO = ('THE HUSNA, Allah’ın 99 ismini Tirmizî’nin rivayet ettiği tertiple bir araya getiren; '
          'Esmâü’l-Hüsnâ’yı zâhirden bâtına yedi kademede tefekkür etme niyetiyle hazırlanmış bir seyrüsülûk rehberidir. '
-         'Tamamen ücretsizdir. Defter özelliğiyle yalnızca şahsen erişebileceğin notlar alabilir, cihazına indirip çevrimdışı kullanabilirsin.')
+         'Tamamen ücretsizdir. Defter özelliğiyle yalnızca senin erişebileceğin notlar alabilir, cihazına indirip çevrimdışı kullanabilirsin.')
 
 book = json.load(open(BOOK, encoding='utf-8'))
 E = book['entries']
@@ -23,7 +23,7 @@ LEVELS = [
     ('I', 'Kök ve Lügat', 'Lügavî Zâhir'),
     ('II', 'Zâhirî Çerçeve', 'Nass ve Kelâm'),
     ('III', 'Kevnî Ayna', 'Âfâk ve Kâinat'),
-    ('IV', 'Ahlâk ve Hayat', 'Tahalluk'),
+    ('IV', 'Ahlâk', 'Tahalluk'),
     ('V', 'Kalp ve Nefis', 'Enfüs'),
     ('VI', 'İrfânî Makam', 'Seyrüsülûk'),
     ('VII', 'Bâtınî Çerçeve', 'Hakikat Sırrı'),
@@ -252,7 +252,7 @@ for k, (r, lab, sub) in enumerate(LEVELS):
               f'<a class="underlined-link" href="{url_of(en)}#k{k+1}">oku →</a></p></div>\n')
 kademe_body = f'''<article>
 <section class="frame mk" aria-labelledby="kd-title">
-<h1 class="page-title hd" id="kd-title"><span class="hd-a">Yol Haritası</span> <span class="hd-sep">·</span> <span class="hd-b">Zâhirden Bâtına Yedi Basamak</span></h1>
+<h1 class="page-title hd" id="kd-title"><span class="hd-a">Yol Haritası</span> <span class="hd-sep">·</span> <span class="hd-b">Zâhirden Bâtına Yedi Kademe</span></h1>
 <p class="rehber-intro prose">{escape(strip_tags(book['rehber_intro']))}</p>
 <div class="swipe" data-label="Yedi kademe">{rungs}</div>
 </section>
@@ -314,8 +314,7 @@ for g in range(0, 99, 9):
              f'<span class="gn">{escape(ch[0]["name"])} … {escape(ch[-1]["name"])}</span></summary>'
              f'<div class="toc-grid">{"".join(toc_row(x) for x in ch)}</div></details>\n')
 fihrist_body = f'''<section class="fihrist">
-<div class="kicker">Fihrist</div>
-<h1 class="page-title" style="margin-bottom:14px">Doksan Dokuz İsim</h1>
+<h1 class="page-title hd"><span class="hd-a">Fihrist</span> <span class="hd-sep">·</span> <span class="hd-b">Doksan Dokuz İsim</span></h1>
 <div class="toc-controls">
 <div class="search"><label for="fihrist-search" class="skip" style="position:absolute">İsim veya kök ara</label>
 <input type="search" id="fihrist-search" class="paper-input" placeholder="İsim, kök veya anlam ara… (örn. rahman, r-h-m)" autocomplete="off"></div>
@@ -333,7 +332,7 @@ write('/fihrist/', page(
     path='/fihrist/', body=fihrist_body, active='fihrist'))
 
 # ------------------------------------------------------------------ 3b) Tasnif
-TYPES = [('cemal', 'Cemâl', 'CEMÂL'), ('celal', 'Celâl', 'CELÂL'), ('zat', 'Zât', 'ZÂT'), ('fiil', 'Fiil', 'FİİL'), ('tenzih', 'Tenzîh', 'TENZÎH'), ('adalet', 'Adalet', 'ADALET'), ('hikmet', 'Hikmet', 'HİKMET')]
+TYPES = [('cemal', 'Cemâl', 'CEMÂL'), ('celal', 'Celâl', 'CELÂL'), ('kemal', 'Kemâl', 'KEMÂL'), ('zat', 'Zât', 'ZÂT'), ('fiil', 'Fiil', 'FİİL'), ('tenzih', 'Tenzîh', 'TENZÎH')]
 def type_of(e):
     m = re.match(r'İSM-İ\s+(\S+)', e['category'])
     k = m.group(1) if m else ''
@@ -359,9 +358,8 @@ TDESC = {
  'celal': 'Allah’ın yüceliğini, azametini ve heybetini bildiren isimler: hâkimiyet, kudret, galebe, hesap. Kulda acziyet, haddini bilme ve kibrin kırılması olarak karşılık bulur.',
  'zat': 'Allah’ın zâtına ve zâtıyla kâim kemâl sıfatlarına işaret eden isimler: hayat, ilim, kudret, işitme, görme, ezelîlik, ebedîlik. Yaratılmışta bir benzeri olmayan hakikatleri anlatır.',
  'fiil': 'Allah’ın âlemdeki fiillerine bakan isimler: yaratma, şekil verme, rızıklandırma, diriltme, hükmetme. Eserlerde görünür; bu yüzden en çok kâinatta, “Kevnî Ayna” kademesinde okunur.',
- 'tenzih': 'Allah’ı yaratılmışlara benzetmekten, her türlü noksan, değişim ve ihtiyaçtan uzak tutan isimler. Mukaddime’nin deyişiyle tenzîh, haddini bilmeyi öğretir.',
- 'adalet': 'Allah’ın adaletini ve her şeyi yerli yerine koyan mîzânını bildiren isim: el-Muksit. Kulda hakka riayet, ölçüyü ve dengeyi gözetme olarak karşılık bulur.',
- 'hikmet': 'Allah’ın hikmetini ve yarattıklarını doğruya, olgunluğa ve istikamete erdirişini bildiren isim: er-Reşîd. Kulda yolun doğrusunu arama ve acele etmeden olgunlaşma olarak karşılık bulur.',
+ 'kemal': 'Allah’ın yetkinlik sıfatlarını bildiren isimler: ilim, kudret, kayyûmiyyet. İbnü’d-Debbâğ’ın tasnifinde kemâl; ilim, kudret, yaratma ve kendi kendine kâim oluşla anılır. Kulda öğrenme, gücünü yerinde kullanma ve ayakta kalma olarak karşılık bulur.',
+ 'tenzih': 'Allah’ı yaratılmışlara benzetmekten, her türlü noksan, değişim ve ihtiyaçtan uzak tutan isimler. Klasik kaynaklarda selbî (tenzîhî) sıfatlar olarak anılır; Mukaddime’nin deyişiyle tenzîh, haddini bilmeyi öğretir.',
 }
 tsecs = ''
 for slug, label, key in TYPES:
@@ -371,15 +369,14 @@ for slug, label, key in TYPES:
               f'<p class="tas-desc">{TDESC[slug]}</p>'
               f'<div class="toc-grid">{"".join(tas_row(x) for x in ch)}</div></section>\n')
 tasnif_body = f'''<section class="frame">
-<div class="kicker">Tasnif</div>
-<h1 class="page-title">İsim Türleri</h1>
+<h1 class="page-title hd"><span class="hd-a">Tasnif</span> <span class="hd-sep">·</span> <span class="hd-b">İsim Türleri</span></h1>
 <div class="tas-tabs" id="tas-tabs" role="group" aria-label="İsim türleri"></div>
 <div id="tas-body">{tsecs}</div>
-<p class="tas-note">Bazı isimler iki türü birlikte taşır (örneğin Celâl ve Cemâl, Zât ve Sıfat); burada rehberdeki başlığın ilk türü esas alınmıştır.</p>
+<p class="tas-note">Tür adları, sûfîlerin celâl–cemâl–kemâl ayrımına (İbnü’d-Debbâğ), kelâmdaki zât–sıfat–fiil ayrımına ve selbî (tenzîhî) sıfatlar grubuna dayanır; ayrıntı için TDV İslâm Ansiklopedisi’nin Esmâ-i hüsnâ, Celâl ve Tenzih maddelerine bakılabilir. Bazı isimler iki türü birlikte taşır; burada başlıktaki ilk tür esas alınmıştır.</p>
 </section>'''
 write('/tasnif/', page(
     title='Tasnif: İsim Türleri — THE HUSNA',
-    desc='Doksan dokuz ismin türlere göre dizini: Cemâl, Celâl, Zât, Fiil, Tenzîh, Adalet ve Hikmet.',
+    desc='Doksan dokuz ismin türlere göre dizini: Cemâl, Celâl, Kemâl, Zât, Fiil ve Tenzîh.',
     path='/tasnif/', body=tasnif_body, active='tasnif'))
 
 # ----------------------------------------------------------------- 4) Hâtime
@@ -406,14 +403,14 @@ hatime_body = f'''<article>
 {pager((url_of(last), f"{last['num']} {last['name']}"), ('/defter/', 'Defter'), mid=('/fihrist/', 'Fihrist'))}
 </article>'''
 write('/hatime/', page(
-    title='Eşikten Sonra: Hâtime — THE HUSNA',
+    title='Hâtime: Eşikten Sonra — THE HUSNA',
     desc='Doksan dokuz ismin ardından: isimlerle yaşamak sayfa kapandıktan sonra başlar. Hâtime ve son tefekkür işareti.',
     path='/hatime/', body=hatime_body, active='hatime', prev=url_of(last), next_='/defter/'))
 
 # ------------------------------------------------------------------ 5) Defter
 defter_body = '''<section>
 <div class="defter-head">
-<div><div class="kicker">Kişisel Kayıt</div><h1 class="page-title" style="margin:0">Defter</h1></div>
+<div><h1 class="page-title hd"><span class="hd-a">Defter</span> <span class="hd-sep">·</span> <span class="hd-b">Kişisel Kayıt</span></h1></div>
 <div class="defter-tools" id="defter-tools" hidden>
 <button type="button" id="export-txt" class="underlined-link" hidden>Metin olarak indir (.txt)</button>
 <button type="button" id="export-json" class="underlined-link" hidden>Yedeği indir (.json)</button>
@@ -500,7 +497,7 @@ open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw)
 def plain(t): return re.sub(r'\s+', ' ', strip_tags(t)).strip()
 sidx = [['M', 'Mukaddime · Eşikten Önce', '', plain(mk['lead']), '/', ' '.join(plain(p) for p in mk['paras'])],
         ['H', 'Hâtime · Eşikten Sonra', '', plain(ht['lead']), '/hatime/', ' '.join(plain(p) for p in ht['paras'])],
-        ['R', 'Refâkat Disiplini · Bu rehber nasıl okunabilir?', '', '', '/', plain(book['refakat']['paras'][0]) + ' ' + plain(book['refakat']['paras'][1])]]
+        ['R', 'Refâkat Disiplini · Bu Rehber Nasıl Okunabilir?', '', '', '/', plain(book['refakat']['paras'][0]) + ' ' + plain(book['refakat']['paras'][1])]]
 for e in E:
     sidx.append([e['num'], e['name'], e['arabic'], e['subtitle'], url_of(e),
                  ' '.join([e['category'], 'Kök: ' + e['root']] + [plain(x) for x in e['levels']] + [plain(e['reflection'])])])
