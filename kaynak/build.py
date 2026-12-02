@@ -304,7 +304,7 @@ for i, e in enumerate(E): entry_page(i, e)
 # ----------------------------------------------------------------- 3) Fihrist
 def toc_row(e):
     s = fold(' '.join([e['num'], e['name'], e['arabic'], e['root'], e['subtitle'], e['category'], e['ebced']]))
-    return (f'<a href="{url_of(e)}" class="toc-row{' long' if len(e['name']) > 13 else ''}" data-id="{e["num"]}" data-s="{attr(s)}" title="{attr(e["subtitle"])}">'
+    return (f'<a href="{url_of(e)}" class="toc-row{' long' if len(e['name']) > 13 else ''}" data-id="{e["num"]}" data-s="{attr(s)}" data-k="{attr(fold(e['root'].split('(')[0].replace('/', ' ')))}" title="{attr(e["subtitle"])}">'
             f'<span class="toc-num tnum"><span>{e["num"]}</span><span class="dot-slot"></span></span>'
             f'<span class="toc-name">{escape(e["name"])}</span>'
             f'<span class="ar toc-ar" dir="rtl" lang="ar">{escape(e["arabic"])}</span></a>\n')
@@ -334,13 +334,13 @@ write('/fihrist/', page(
     path='/fihrist/', body=fihrist_body, active='fihrist'))
 
 # ------------------------------------------------------------------ 3b) Tasnif
-TYPES = [('cemal', 'Cemâl', 'CEMÂL'), ('celal', 'Celâl', 'CELÂL'), ('zat', 'Zât', 'ZÂT'), ('fiil', 'Fiil', 'FİİL'), ('tenzih', 'Tenzîh', 'TENZÎH')]
+TYPES = [('cemal', 'Cemâl', 'CEMÂL'), ('celal', 'Celâl', 'CELÂL'), ('zat', 'Zât', 'ZÂT'), ('fiil', 'Fiil', 'FİİL'), ('tenzih', 'Tenzîh', 'TENZÎH'), ('adalet', 'Adalet', 'ADALET'), ('hikmet', 'Hikmet', 'HİKMET')]
 def type_of(e):
     m = re.match(r'İSM-İ\s+(\S+)', e['category'])
     k = m.group(1) if m else ''
     for slug, label, key in TYPES:
         if k == key: return slug
-    return 'diger'
+    return 'cemal'  # güvenlik: tanınmayan tür olursa Cemâl'e düşer (şu an hiçbir isim düşmüyor)
 def tr_low(s): return s.replace('İ', 'i').replace('I', 'ı').lower()
 def tr_cap(w):
     w = tr_low(w)
@@ -361,10 +361,11 @@ TDESC = {
  'zat': 'Allah’ın zâtına ve zâtıyla kâim kemâl sıfatlarına işaret eden isimler: hayat, ilim, kudret, işitme, görme, ezelîlik, ebedîlik. Yaratılmışta bir benzeri olmayan hakikatleri anlatır.',
  'fiil': 'Allah’ın âlemdeki fiillerine bakan isimler: yaratma, şekil verme, rızıklandırma, diriltme, hükmetme. Eserlerde görünür; bu yüzden en çok kâinatta, “Kevnî Ayna” kademesinde okunur.',
  'tenzih': 'Allah’ı yaratılmışlara benzetmekten, her türlü noksan, değişim ve ihtiyaçtan uzak tutan isimler. Mukaddime’nin deyişiyle tenzîh, haddini bilmeyi öğretir.',
- 'diger': 'Başlığında bu beş türden birini taşımayan iki isim: el-Muksit (adalet ve mîzân) ve er-Reşîd (hikmet ve istikamet). Kitap bunları kendi etiketleriyle anar.',
+ 'adalet': 'Allah’ın adaletini ve her şeyi yerli yerine koyan mîzânını bildiren isim: el-Muksit. Kulda hakka riayet, ölçüyü ve dengeyi gözetme olarak karşılık bulur.',
+ 'hikmet': 'Allah’ın hikmetini ve yarattıklarını doğruya, olgunluğa ve istikamete erdirişini bildiren isim: er-Reşîd. Kulda yolun doğrusunu arama ve acele etmeden olgunlaşma olarak karşılık bulur.',
 }
 tsecs = ''
-for slug, label, key in TYPES + [('diger', 'Diğer', '')]:
+for slug, label, key in TYPES:
     ch = [e for e in E if type_of(e) == slug]
     if not ch: continue
     tsecs += (f'<section class="tas-sec" data-t="{slug}" aria-labelledby="t-{slug}"><h2 class="section-title" id="t-{slug}">{label} <span class="tnum">· {len(ch)}</span></h2>'
@@ -375,11 +376,11 @@ tasnif_body = f'''<section class="frame">
 <h1 class="page-title">İsim Türleri</h1>
 <div class="tas-tabs" id="tas-tabs" role="group" aria-label="İsim türleri"></div>
 <div id="tas-body">{tsecs}</div>
-<p class="tas-note">Bazı isimler iki türü birlikte taşır (örneğin Celâl ve Cemâl, Zât ve Sıfat); burada kitabın başlığındaki ilk tür esas alınmıştır.</p>
+<p class="tas-note">Bazı isimler iki türü birlikte taşır (örneğin Celâl ve Cemâl, Zât ve Sıfat); burada rehberdeki başlığın ilk türü esas alınmıştır.</p>
 </section>'''
 write('/tasnif/', page(
     title='Tasnif: İsim Türleri — THE HUSNA',
-    desc='Doksan dokuz ismin türlere göre dizini: Cemâl, Celâl, Zât, Fiil ve Tenzîh.',
+    desc='Doksan dokuz ismin türlere göre dizini: Cemâl, Celâl, Zât, Fiil, Tenzîh, Adalet ve Hikmet.',
     path='/tasnif/', body=tasnif_body, active='tasnif'))
 
 # ----------------------------------------------------------------- 4) Hâtime

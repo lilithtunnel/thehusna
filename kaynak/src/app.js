@@ -843,7 +843,20 @@
       rows.forEach(function (r) {
         var flagged = r.getAttribute('data-flag') === '1';
         var ds = r.getAttribute('data-s');
-        var ok = (filter === 'all' || flagged) && (!q || q.split(' ').every(function (t) { return !t || ds.indexOf(t) !== -1; }));
+        var toks = q ? q.split(' ').filter(Boolean) : [], hit = true;
+        if (toks.length) {
+          var k = r.getAttribute('data-k') || '';
+          if (toks.length > 1 && toks.every(function (t) { return t.length === 1; })) {
+            // kök araması: "r h m" / "r-h-m" → kök harfleri art arda
+            hit = /[a-z]/.test(toks[0])
+              ? (' ' + k.replace(/\s+/g, ' ') + ' ').indexOf(' ' + toks.join(' ') + ' ') !== -1
+              : new RegExp(toks.join('[^\\s]?')).test(ds);  // Arapça kök harfleri: ر ح م (arada bir illet harfi olabilir)
+          } else {
+            hit = toks.every(function (t) { return ds.indexOf(t) !== -1; }) ||
+                  (toks.length === 1 && /^[a-z]{3,4}$/.test(toks[0]) && k.replace(/\s+/g, '').indexOf(toks[0]) !== -1);
+          }
+        }
+        var ok = (filter === 'all' || flagged) && hit;
         r.hidden = !ok;
         if (ok) shown++;
       });
