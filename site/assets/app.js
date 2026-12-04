@@ -10,6 +10,20 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   /* ------------------------------------------------------------------ depo */
+  // Okuma ayarları: her anahtar bir basamak dizinidir (değerler style.css'te data-rs/rl/ra ile tanımlı).
+  var READ = {
+    rs: { max: 4, def: 1, label: 'Yazı boyutu', names: ['küçük', 'normal', 'büyük', 'daha büyük', 'en büyük'] },
+    rl: { max: 2, def: 1, label: 'Satır aralığı', names: ['sıkı', 'normal', 'ferah'] },
+    ra: { max: 3, def: 1, label: 'Arapça boyutu', names: ['küçük', 'normal', 'büyük', 'çok büyük'] }
+  };
+  function cleanReading(r) {
+    var out = {};
+    Object.keys(READ).forEach(function (k) {
+      var v = r && typeof r === 'object' ? r[k] : null;
+      out[k] = typeof v === 'number' && v % 1 === 0 && v >= 0 && v <= READ[k].max ? v : READ[k].def;
+    });
+    return out;
+  }
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
@@ -24,11 +38,12 @@
           view: p.view === 'cards' || p.view === 'flow' ? p.view : null,
           dates: p.dates && typeof p.dates === 'object' && !Array.isArray(p.dates) ? p.dates : {},
           pos: p.pos && typeof p.pos === 'object' && !Array.isArray(p.pos) ? p.pos : {},
-          nudged: p.nudged === true
+          nudged: p.nudged === true,
+          reading: cleanReading(p.reading)
         };
       }
     } catch (e) {}
-    return { theme: null, notes: {}, marked: [], read: [], last: null, view: null, dates: {}, pos: {}, nudged: false };
+    return { theme: null, notes: {}, marked: [], read: [], last: null, view: null, dates: {}, pos: {}, nudged: false, reading: cleanReading(null) };
   }
   var store = load();
 
@@ -63,6 +78,64 @@
     var next = currentTheme() === 'night' ? 'day' : 'night';
     mutate(function (s) { s.theme = next; });
     applyTheme();
+  }
+
+  /* ------------------------------------------------------- okuma ayarları */
+  function applyReading(quiet) {
+    var root = document.documentElement;
+    Object.keys(READ).forEach(function (k) { root.setAttribute('data-' + k, String(store.reading[k])); });
+    // Kart ve "bugünün ismi" yükseklikleri yeniden ölçülsün
+    if (!quiet) { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }
+  }
+  function initReading() {
+    var tools = $('.mast-tools');
+    if (!tools) return;
+    var d = el('details', 'rset'); d.id = 'read-menu';
+    var sm = el('summary', null, 'Aa'); sm.setAttribute('aria-label', 'Okuma ayarları'); sm.setAttribute('title', 'Okuma ayarları');
+    var panel = el('div', 'rset-panel'); panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Okuma ayarları');
+    var vals = {};
+    function paint() {
+      Object.keys(READ).forEach(function (k) {
+        var i = store.reading[k];
+        vals[k].textContent = READ[k].names[i];
+        vals[k].parentNode.querySelector('[data-dir="-1"]').disabled = i <= 0;
+        vals[k].parentNode.querySelector('[data-dir="1"]').disabled = i >= READ[k].max;
+      });
+      reset.disabled = Object.keys(READ).every(function (k) { return store.reading[k] === READ[k].def; });
+    }
+    function step(k, dir) {
+      var i = Math.max(0, Math.min(READ[k].max, store.reading[k] + dir));
+      if (i === store.reading[k]) return;
+      mutate(function (s) { s.reading[k] = i; });
+      applyReading(); paint();
+    }
+    Object.keys(READ).forEach(function (k) {
+      var row = el('div', 'rrow');
+      var lab = el('span', 'rlab', READ[k].label);
+      var ctl = el('span', 'rctl');
+      var minus = el('button', null, k === 'rl' ? '−' : 'A−'); minus.type = 'button'; minus.setAttribute('data-dir', '-1');
+      minus.setAttribute('aria-label', READ[k].label + ' azalt');
+      var val = el('span', 'rval'); val.setAttribute('aria-live', 'polite'); vals[k] = val;
+      var plus = el('button', null, k === 'rl' ? '+' : 'A+'); plus.type = 'button'; plus.setAttribute('data-dir', '1');
+      plus.setAttribute('aria-label', READ[k].label + ' artır');
+      minus.addEventListener('click', function () { step(k, -1); });
+      plus.addEventListener('click', function () { step(k, 1); });
+      ctl.appendChild(minus); ctl.appendChild(val); ctl.appendChild(plus);
+      row.appendChild(lab); row.appendChild(ctl); panel.appendChild(row);
+    });
+    var reset = el('button', 'plain-link rreset', 'Varsayılana dön'); reset.type = 'button';
+    reset.addEventListener('click', function () {
+      mutate(function (s) { s.reading = cleanReading(null); });
+      applyReading(); paint();
+    });
+    panel.appendChild(reset);
+    d.appendChild(sm); d.appendChild(panel);
+    var lm = $('#lang-menu');
+    tools.insertBefore(d, lm || null);
+    d.addEventListener('toggle', function () { if (d.open) paint(); });
+    document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; sm.focus(); } });
+    paint();
   }
 
   /* ------------------------------------------------------- yardımcı işlevler */
@@ -200,6 +273,41 @@
     var bar = el('div', 'view-bar');
     var vb = el('button', 'plain-link'); vb.type = 'button';
     bar.appendChild(vb);
+    // Paylaş: destekleyen cihazda sistem paylaşım menüsü, yoksa bağlantıyı panoya kopyalar.
+    // (vb ilk düğme kalır; bar içindeki sıra görünen sırayla aynıdır.)
+    var shareNote = el('span', 'save-note share-note'); shareNote.setAttribute('role', 'status');
+    var shareBtn = el('button', 'plain-link', 'Paylaş'); shareBtn.type = 'button';
+    shareBtn.setAttribute('aria-label', 'Bu ismi paylaş');
+    bar.appendChild(shareBtn); bar.appendChild(shareNote);
+    var shareT = null;
+    function shareSay(msg) {
+      shareNote.textContent = msg; shareNote.classList.add('visible');
+      clearTimeout(shareT); shareT = setTimeout(function () { shareNote.classList.remove('visible'); }, 2600);
+    }
+    function pageUrl() { var c = $('link[rel="canonical"]'); return c && c.href ? c.href : location.href.split('#')[0]; }
+    function copyUrl(url) {
+      function legacy() {
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        var done = false;
+        try { done = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        shareSay(done ? 'Bağlantı kopyalandı' : url);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { shareSay('Bağlantı kopyalandı'); }, legacy);
+      } else legacy();
+    }
+    shareBtn.addEventListener('click', function () {
+      var h1 = $('h1', art), sub = $('.subtitle', art);
+      var nm = h1 ? h1.textContent.trim() : document.title;
+      var url = pageUrl();
+      var data = { title: nm + ' (' + id + '/99) — THE HUSNA', text: sub ? nm + ' — ' + sub.textContent.trim() : nm, url: url };
+      if (navigator.share) {
+        navigator.share(data).catch(function (err) { if (!err || err.name !== 'AbortError') copyUrl(url); });
+      } else copyUrl(url);
+    });
     var head = $('.entry-head', art);
     lv.parentNode.insertBefore(bar, lv);
     var nav = null, cur = 0, ro = null, io = null;
@@ -1079,6 +1187,8 @@
   /* ------------------------------------------------------------------ başla */
   function boot() {
     applyTheme();
+    applyReading(true);
+    initReading();
     var tb = $('#theme-toggle');
     if (tb) tb.addEventListener('click', toggleTheme);
     redirectOldHash();

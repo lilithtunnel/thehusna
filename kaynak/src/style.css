@@ -160,7 +160,7 @@ main:focus { outline: none; }
   flex-wrap: wrap;
 }
 .entry-head { text-align: center; }
-.entry-head .ar { color: var(--ink); font-size: calc(17px * var(--phi) * var(--phi)); line-height: 1.9; margin-bottom: var(--sp3); }
+.entry-head .ar { color: var(--ink); font-size: calc(17px * var(--phi) * var(--phi) * var(--ra)); line-height: 1.9; margin-bottom: var(--sp3); }
 .entry-head h1 { text-transform: uppercase; letter-spacing: .14em; line-height: 1.4; font-size: calc(17px * var(--phi)); margin: 4px 0 var(--sp1); }
 .entry-head .category { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); line-height: 1.6; }
 .entry-head .subtitle { font-style: italic; color: var(--muted); line-height: 1.625; max-width: 520px; margin: 0 auto 16px; }
@@ -278,7 +278,7 @@ main:focus { outline: none; }
   .swipe.on { transition: none; }
 }
 .today .label { display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
-.today .ar { color: var(--ink); font-size: calc(17px * var(--phi) * var(--phi)); line-height: 1.9; margin-bottom: var(--sp2); }
+.today .ar { color: var(--ink); font-size: calc(17px * var(--phi) * var(--phi) * var(--ra)); line-height: 1.9; margin-bottom: var(--sp2); }
 .today .nm { letter-spacing: .12em; text-transform: uppercase; font-size: calc(17px * 1.272); margin-top: 0; }
 .today .sb { font-style: italic; color: var(--muted); font-size: 15px; margin: 8px auto 14px; max-width: 460px; }
 .today .links { display: flex; flex-wrap: wrap; justify-content: center; font-size: 16px; }
@@ -655,7 +655,7 @@ body { font-size: 17px; line-height: 1.618; }
 .tagline span { display: block; text-wrap: balance; }
 /* Telefonda isim sayfası başlığı kompakt */
 @media (max-width: 655px) {
-  .entry-head .ar { font-size: 38px; }
+  .entry-head .ar { font-size: calc(38px * var(--ra)); }
   .entry-head h1 { font-size: 22px; letter-spacing: .1em; margin-bottom: 4px; }
   .entry-head .category { display: none; }
   .entry-head .subtitle { font-size: 15px; line-height: 1.5; margin-bottom: 8px; }
@@ -892,3 +892,53 @@ details.read-box > summary { cursor: pointer; padding: 10px 0; border-top: 1px s
 .strip a { position: relative; }
 .strip a::after { content: ''; position: absolute; inset: -2px; }
 .rung-ex a { padding: 5px 0; }
+/* ===== Okuma ayarları ve Paylaş ===== */
+:root { --rs: 1; --rl: 1; --ra: 1; }
+html[data-rs="0"] { --rs: .9; }   html[data-rs="2"] { --rs: 1.12; } html[data-rs="3"] { --rs: 1.25; } html[data-rs="4"] { --rs: 1.4; }
+html[data-rl="0"] { --rl: .9; }   html[data-rl="2"] { --rl: 1.12; }
+html[data-ra="0"] { --ra: .85; }  html[data-ra="2"] { --ra: 1.2; }  html[data-ra="3"] { --ra: 1.4; }
+/* Okunan metinler: yazı boyutu ve satır aralığı (varsayılanda eski değerlerle birebir aynı) */
+.level p, .prose, .rung-desc, .frame > p.ink-soft {
+  font-size: calc(17px * var(--rs));
+  line-height: calc(1.618 * var(--rl));
+}
+.rung-ex { font-size: calc(15px * var(--rs)); line-height: calc(1.65 * var(--rl)); }
+.prose .closing { font-size: calc(19px * var(--rs)); }
+.entry-head .ar { overflow-wrap: anywhere; }
+/* Panel (dil menüsüyle aynı dil) */
+.rset { position: relative; display: inline-block; }
+.rset > summary {
+  list-style: none; cursor: pointer; color: var(--muted); font-size: 15px; letter-spacing: .02em; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 6px; min-width: 28px;
+  box-sizing: border-box; border-radius: 4px; user-select: none;
+}
+.rset > summary::-webkit-details-marker { display: none; }
+.rset > summary:hover, .rset[open] > summary, .rset > summary:focus-visible { color: var(--accent); }
+.rset-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 288px; box-sizing: border-box;
+  padding: 10px 14px 8px; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.14);
+}
+.rrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.rlab { font-size: 14px; color: var(--ink); white-space: nowrap; }
+.rctl { display: inline-flex; align-items: center; gap: 4px; }
+.rctl button {
+  font: inherit; font-size: 14px; min-width: 36px; height: 36px; background: none; color: var(--accent);
+  border: 1px solid var(--rule); border-radius: 4px; cursor: pointer; padding: 0;
+}
+.rctl button:hover:not([disabled]), .rctl button:focus-visible { border-color: var(--accent); }
+.rctl button[disabled] { opacity: .3; cursor: default; }
+.rval { min-width: 64px; text-align: center; font-size: 13px; font-style: italic; color: var(--muted); }
+.rreset { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.rreset[disabled] { opacity: .4; cursor: default; }
+@media (max-width: 380px) { .rset-panel { width: min(288px, calc(100vw - 24px)); } .rval { min-width: 52px; font-size: 12px; } .rctl button { min-width: 32px; } }
+/* Paylaş */
+.view-bar { position: relative; align-items: baseline; gap: 22px; }
+.share-note { position: absolute; right: 0; top: 100%; margin-top: 2px; font-size: 13px; pointer-events: none; white-space: nowrap; }
+@media print { .rset, .share-note { display: none !important; } }
+/* Dar ekranda panel, araç çubuğunun sağ kenarına hizalanır (taşmasın) */
+@media (max-width: 655px) {
+  .mast-tools { position: relative; }
+  .rset { position: static; }
+  .rset-panel { top: calc(100% + 4px); }
+}

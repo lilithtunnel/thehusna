@@ -87,6 +87,7 @@ NAV = [('/', 'home'), ('/yedi-kademe/', 'kademe'), ('/fihrist/', 'fihrist'), ('/
 THEME_BOOT = ("(function(){try{var s=JSON.parse(localStorage.getItem('esma_monograph_v1')||'{}');"
               "var t=s&&s.theme;if(t!=='night'&&t!=='day'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'night':'day'}"
               "document.documentElement.setAttribute('data-theme',t);"
+              "var r=s&&s.reading;if(r&&typeof r==='object'){['rs','rl','ra'].forEach(function(k){var v=r[k];if(typeof v==='number'&&v>=0&&v<=4&&v%1===0)document.documentElement.setAttribute('data-'+k,String(v))})}"
               "var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.setAttribute('content',t==='night'?'#211F1C':'#F1EBDF')}catch(e){}})();")
 
 def page(*, title, desc, path, body, active=None, tagline=False, og_image='/og/default.png', og_type='website',
