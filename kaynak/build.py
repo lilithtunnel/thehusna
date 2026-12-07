@@ -240,7 +240,7 @@ write('/index.html', page(
 # ------------------------------------------------------------ 1b) Yedi Kademe
 def first_sentence(t):
     t = strip_tags(t)
-    m = re.match(r'(.+?[.!?…])(\s|$)', t)
+    m = re.match(r'(.+?(?:[!?…]|(?<!\d)\.|(?<=\d)\.(?=\s+[A-ZÇĞİÖŞÜÂÎÛ]|$)))(\s|$)', t)
     return (m.group(1) if m else t)[:240]
 rungs = ''
 RUNG_NAMES = [1, 11, 22, 33, 44, 55, 66]   # her kademenin örnek verildiği isim (sıra numarası)
@@ -373,7 +373,7 @@ tasnif_body = f'''<section class="frame">
 <h1 class="page-title hd"><span class="hd-a">Tasnif</span> <span class="hd-sep">·</span> <span class="hd-b">İsim Türleri</span></h1>
 <div class="tas-tabs" id="tas-tabs" role="group" aria-label="İsim türleri"></div>
 <div id="tas-body">{tsecs}</div>
-<p class="tas-note">Tür adları, sûfîlerin celâl–cemâl–kemâl ayrımına (İbnü’d-Debbâğ), kelâmdaki zât–sıfat–fiil ayrımına ve selbî (tenzîhî) sıfatlar grubuna dayanır; ayrıntı için TDV İslâm Ansiklopedisi’nin Esmâ-i hüsnâ, Celâl ve Tenzih maddelerine bakılabilir. Bazı isimler iki türü birlikte taşır; burada başlıktaki ilk tür esas alınmıştır.</p>
+<p class="tas-note">Tür adları, sûfîlerin celâl–cemâl–kemâl ayrımına (İbnü’d-Debbâğ), kelâmdaki zât–sıfat–fiil ayrımına ve selbî (tenzîhî) sıfatlar grubuna dayanır; ayrıntı için TDV İslâm Ansiklopedisi’nin Esmâ-i hüsnâ, Celâl ve Tenzih maddelerine bakılabilir. Bazı isimler birden fazla türü birlikte taşır; burada başlıktaki ilk tür esas alınmıştır.</p>
 </section>'''
 write('/tasnif/', page(
     title='Tasnif: İsim Türleri — THE HUSNA',
